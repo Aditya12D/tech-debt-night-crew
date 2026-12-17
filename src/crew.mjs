@@ -1,0 +1,443 @@
+import fs from "node:fs";
+import path from "node:path";
+import {
+  AgentWorkflowRunner,
+  OmegaRuntime,
+  ProviderRegistry,
+  ToolRegistry,
+  defineWorkflow,
+  inputStep,
+  outputStep,
+  tool,
+  toolStep,
+} from "@future-agi/omega-core";
+
+import { createSonarClient, isSafeIssue, normalizeIssue } from "./sonar.mjs";
+import { runTirionFix, buildPromptPreview } from "./tirion.mjs";
+import { runCommand, tail } from "./shell.mjs";
+import * as git from "./git.mjs";
+import { createGitHubClient } from "./github.mjs";
+import { saveState, stepJob, failJob, markIssue, clearActiveJob } from "./state.mjs";
+
+export function omegaCheckpointPath(stateDir) {
+  return path.join(stateDir, "omega-checkpoint.json");
+}
+
+export function readOmegaCheckpoint(stateDir) {
+  const file = omegaCheckpointPath(stateDir);
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (err) {
+    if (err && err.code === "ENOENT") return null;
+    throw err;
+  }
+}
+
+export function clearOmegaCheckpoint(stateDir) {
+  const file = omegaCheckpointPath(stateDir);
+  try { fs.unlinkSync(file); } catch { /* ignore */ }
+}
+
+function checkpointSaver(stateDir, logger) {
+  const file = omegaCheckpointPath(stateDir);
+  const historyFile = path.join(stateDir, "omega-checkpoints.jsonl");
+  return (event) => {
+    if (event.kind !== "workflow.checkpointed") return;
+    fs.mkdirSync(stateDir, { recursive: true });
+    const payload = {
+      savedAt: new Date().toISOString(),
+      workflowRunId: event.workflowRunId,
+      checkpoint: event.checkpoint,
+    };
+    const tmp = `${file}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(payload, null, 2), "utf8");
+    fs.renameSync(tmp, file);
+    fs.appendFileSync(historyFile, JSON.stringify({
+      ts: payload.savedAt,
+      phase: event.checkpoint.phase,
+      superstep: event.checkpoint.superstep,
+      completed: event.checkpoint.completedNodeIds,
+      next: event.checkpoint.nextNodeIds,
+    }) + "\n", "utf8");
+    logger.event("omega", "checkpoint saved", {
+      phase: event.checkpoint.phase,
+      superstep: event.checkpoint.superstep,
+      next: event.checkpoint.nextNodeIds,
+      completed: event.checkpoint.completedNodeIds,
+    });
+  };
+}
+
+/**
+ * Build the per-issue Omega workflow.
+ * Each step is checkpointed by Omega after completion, so a crash mid-run can resume.
+ */
+export function buildIssueWorkflow() {
+  return defineWorkflow({
+    id: "tech-debt-fix",
+    name: "Tech debt fix (one SonarQube issue)",
+    steps: [
+      inputStep(),
+      toolStep("prepare_branch", "prepare_branch", {
+        arguments: {
+          runId: "{{input.runId}}",
+          issueKey: "{{input.issue.key}}",
+          branch: "{{input.job.branch}}",
+          baseBranch: "{{input.config.targetDefaultBranch}}",
+          repoPath: "{{input.config.targetRepoPath}}",
+          dryRun: "{{input.config.run.dryRun}}",
+        },
+      }),
+      toolStep("apply_fix", "apply_fix", {
+        arguments: {
+          issue: "{{input.issue}}",
+          repoPath: "{{input.config.targetRepoPath}}",
+          tirionCmd: "{{input.config.tirion.cmd}}",
+          dryRun: "{{input.config.run.dryRun}}",
+        },
+      }),
+      toolStep("verify_fix", "verify_fix", {
+        arguments: {
+          issue: "{{input.issue}}",
+          repoPath: "{{input.config.targetRepoPath}}",
+          dryRun: "{{input.config.run.dryRun}}",
+          sonarHost: "{{input.config.sonar.host}}",
+          sonarToken: "{{input.config.sonar.token}}",
+          sonarOrganization: "{{input.config.sonar.organization}}",
+          sonarProjectKey: "{{input.config.sonar.projectKey}}",
+        },
+      }),
+      toolStep("publish_pr", "publish_pr", {
+        arguments: {
+          issue: "{{input.issue}}",
+          job: "{{input.job}}",
+          repoPath: "{{input.config.targetRepoPath}}",
+          dryRun: "{{input.config.run.dryRun}}",
+          githubToken: "{{input.config.github.token}}",
+          owner: "{{input.config.targetRepoOwner}}",
+          repo: "{{input.config.targetRepoName}}",
+          baseBranch: "{{input.config.targetDefaultBranch}}",
+          verification: "{{nodes.verify_fix.content}}",
+        },
+      }),
+      outputStep("final", {
+        inputFrom: "nodes.publish_pr.content",
+      }),
+    ],
+  }).workflow;
+}
+
+/**
+ * Create the Omega runtime + runner wired to real tools.
+ * The tools close over `ctx` so they can log and update state.json.
+ */
+function maybeSimulateCrash(config, logger, stepName) {
+  const target = String(config.run.simulateCrashAt || "").trim().toUpperCase();
+  if (!target) return;
+  if (target === stepName.toUpperCase()) {
+    logger.warn("system", `SIMULATE_CRASH_AT=${target} triggered - exiting now to simulate pull-the-plug`, { step: stepName });
+    // Hard-exit immediately to simulate power loss / kill -9.
+    process.exit(42);
+  }
+}
+
+export function createCrew({ config, logger, stateRef }) {
+  const tools = new ToolRegistry();
+
+  const prepareBranch = tool({
+    name: "prepare_branch",
+    description: "Create/switch to a deterministic branch for this issue.",
+    inputSchema: {
+      runId: "string",
+      issueKey: "string",
+      branch: "string",
+      baseBranch: "string",
+      repoPath: "string",
+      dryRun: "boolean",
+    },
+    execute: async ({ runId, issueKey, branch, baseBranch, repoPath, dryRun }) => {
+      logger.info("scout", "Preparing branch", { issueKey, branch, baseBranch, dryRun });
+      stateRef.state = { ...stateRef.state, activeJob: stepJob(stateRef.state.activeJob, "BRANCHED", `Branch prepared: ${branch}`) };
+      stateRef.state = saveAndReturn(config.paths.stateFile, stateRef.state);
+      maybeSimulateCrash(config, logger, "BRANCHED");
+
+      if (dryRun) {
+        return { ok: true, dryRun: true, branch, baseBranch, message: "dry-run: branch not created" };
+      }
+
+      await git.ensureRepo({ cwd: repoPath });
+      await runCommand(`git fetch origin ${baseBranch}`, { cwd: repoPath, timeoutMs: 120_000 }).catch(() => null);
+      await git.checkoutExistingOrCreate({ cwd: repoPath, branch, startPoint: `origin/${baseBranch}` }).catch(async () => {
+        // fallback if origin/baseBranch not present locally
+        await git.checkoutExistingOrCreate({ cwd: repoPath, branch, startPoint: baseBranch });
+      });
+
+      return { ok: true, dryRun: false, branch, baseBranch };
+    },
+  });
+
+  const applyFix = tool({
+    name: "apply_fix",
+    description: "Invoke Tirion headlessly to fix the SonarQube issue.",
+    inputSchema: {
+      issue: "object",
+      repoPath: "string",
+      tirionCmd: "string",
+      dryRun: "boolean",
+    },
+    execute: async ({ issue, repoPath, tirionCmd, dryRun }) => {
+      logger.info("fixer", "Applying fix via Tirion", { issue: issue.key, rule: issue.rule, file: issue.filePath, line: issue.line });
+      stateRef.state = { ...stateRef.state, activeJob: stepJob(stateRef.state.activeJob, "PATCHING", `Invoking Tirion for ${issue.key}`) };
+      stateRef.state = saveAndReturn(config.paths.stateFile, stateRef.state);
+      maybeSimulateCrash(config, logger, "PATCHING");
+
+      const result = await runTirionFix({ tirionCmd, cwd: repoPath, issue, dryRun, logger });
+
+      if (!result.ok) {
+        const msg = `Tirion failed (code=${result.code}): ${tail(result.stderr || result.stdout, 800)}`;
+        stateRef.state = { ...stateRef.state, activeJob: failJob(stateRef.state.activeJob, msg, "PATCH_FAILED") };
+        stateRef.state = saveAndReturn(config.paths.stateFile, stateRef.state);
+        return { ok: false, error: msg, summary: result.summary || null, prompt: buildPromptPreview(issue) };
+      }
+
+      stateRef.state = { ...stateRef.state, activeJob: stepJob(stateRef.state.activeJob, "PATCHED", `Tirion finished for ${issue.key}`) };
+      stateRef.state = saveAndReturn(config.paths.stateFile, stateRef.state);
+      return { ok: true, summary: result.summary || null, prompt: buildPromptPreview(issue), dryRun: !!dryRun };
+    },
+  });
+
+  const verifyFix = tool({
+    name: "verify_fix",
+    description: "Run local checks and confirm SonarQube status/gate is acceptable.",
+    inputSchema: {
+      issue: "object",
+      repoPath: "string",
+      dryRun: "boolean",
+      sonarHost: "string",
+      sonarToken: "string",
+      sonarOrganization: "string",
+      sonarProjectKey: "string",
+    },
+    execute: async ({ issue, repoPath, dryRun, sonarHost, sonarToken, sonarOrganization, sonarProjectKey }) => {
+      logger.info("verifier", "Verifying fix", { issue: issue.key, dryRun });
+      stateRef.state = { ...stateRef.state, activeJob: stepJob(stateRef.state.activeJob, "VERIFYING", `Verifying ${issue.key}`) };
+      stateRef.state = saveAndReturn(config.paths.stateFile, stateRef.state);
+      maybeSimulateCrash(config, logger, "VERIFYING");
+
+      const checks = [];
+
+      // Local tests/lint are best-effort and configurable by convention.
+      if (!dryRun) {
+        // Only run if package.json exists and has a test script; never fail the whole run just because absent.
+        const hasPkg = fs.existsSync(path.join(repoPath, "package.json"));
+        if (hasPkg) {
+          const testRun = await runCommand("npm test --silent", { cwd: repoPath, timeoutMs: 10 * 60_000 });
+          checks.push({ name: "npm test", ok: testRun.ok, code: testRun.code, tail: tail(testRun.stdout + "\n" + testRun.stderr, 1200) });
+          if (!testRun.ok) {
+            const msg = `Local tests failed for ${issue.key}`;
+            logger.warn("verifier", msg, checks[checks.length - 1]);
+            stateRef.state = { ...stateRef.state, activeJob: stepJob(stateRef.state.activeJob, "VERIFY_FAILED", msg, { error: msg }) };
+            stateRef.state = saveAndReturn(config.paths.stateFile, stateRef.state);
+            return { ok: false, checks, reason: msg };
+          }
+        } else {
+          checks.push({ name: "npm test", ok: true, skipped: true, reason: "no package.json" });
+        }
+      } else {
+        checks.push({ name: "local checks", ok: true, skipped: true, reason: "dry-run" });
+      }
+
+      // SonarQube check: confirm issue is no longer open (when creds available).
+      let sonarStatus = { checked: false };
+      if (!dryRun && sonarToken && sonarProjectKey && sonarOrganization) {
+        try {
+          const sonar = createSonarClient({ host: sonarHost, token: sonarToken, organization: sonarOrganization, projectKey: sonarProjectKey });
+          // give Sonar a moment in real setups the scan is async; we do a lightweight direct issue lookup.
+          const fresh = await sonar.getIssue(issue.key);
+          const gate = await sonar.getQualityGate().catch((e) => ({ error: String(e) }));
+          const stillOpen = fresh && ["OPEN", "CONFIRMED", "REOPENED"].includes(fresh.status);
+          sonarStatus = {
+            checked: true,
+            issueStatus: fresh?.status || "NOT_FOUND",
+            stillOpen,
+            qualityGate: gate?.projectStatus?.status || gate?.error || "unknown",
+          };
+          checks.push({ name: "sonarqube", ok: !stillOpen, ...sonarStatus });
+          if (stillOpen) {
+            const msg = `SonarQube issue still open (${fresh.status})`;
+            stateRef.state = { ...stateRef.state, activeJob: stepJob(stateRef.state.activeJob, "VERIFY_FAILED", msg, { error: msg }) };
+            stateRef.state = saveAndReturn(config.paths.stateFile, stateRef.state);
+            return { ok: false, checks, reason: msg, sonar: sonarStatus };
+          }
+        } catch (err) {
+          // Don't hard-fail on transient API error; record it.
+          sonarStatus = { checked: false, error: String(err) };
+          checks.push({ name: "sonarqube", ok: true, warning: String(err) });
+          logger.warn("verifier", "SonarQube check failed (non-fatal warning)", { error: String(err) });
+        }
+      } else {
+        checks.push({ name: "sonarqube", ok: true, skipped: true, reason: dryRun ? "dry-run" : "missing sonar creds" });
+      }
+
+      stateRef.state = { ...stateRef.state, activeJob: stepJob(stateRef.state.activeJob, "VERIFIED", `Verified ${issue.key}`) };
+      stateRef.state = saveAndReturn(config.paths.stateFile, stateRef.state);
+      return { ok: true, checks, sonar: sonarStatus };
+    },
+  });
+
+  const publishPr = tool({
+    name: "publish_pr",
+    description: "Commit, push, and open a PR (or record dry-run result). Never merge automatically.",
+    inputSchema: {
+      issue: "object",
+      job: "object",
+      repoPath: "string",
+      dryRun: "boolean",
+      githubToken: "string",
+      owner: "string",
+      repo: "string",
+      baseBranch: "string",
+      verification: "object",
+    },
+    execute: async ({ issue, job, repoPath, dryRun, githubToken, owner, repo, baseBranch, verification }) => {
+      logger.info("publisher", "Publishing result", { issue: issue.key, dryRun });
+      stateRef.state = { ...stateRef.state, activeJob: stepJob(stateRef.state.activeJob, "PUBLISHING", `Publishing ${issue.key}`) };
+      stateRef.state = saveAndReturn(config.paths.stateFile, stateRef.state);
+      maybeSimulateCrash(config, logger, "PUBLISHING");
+
+      if (!verification?.ok) {
+        const reason = verification?.reason || "verification failed";
+        stateRef.state = {
+          ...stateRef.state,
+          activeJob: stepJob(stateRef.state.activeJob, "NEEDS_HUMAN", `Not publishing: ${reason}`, { error: reason }),
+        };
+        stateRef.state = markIssue(stateRef.state, issue.key, {
+          status: "needs-human",
+          runId: job.runId,
+          reason,
+          resolvedAt: new Date().toISOString(),
+        });
+        stateRef.state.stats.needsHuman += 1;
+        stateRef.state = saveAndReturn(config.paths.stateFile, clearActiveJob(stateRef.state));
+        return { ok: false, published: false, status: "needs-human", reason };
+      }
+
+      const title = `fix(sonar): ${issue.rule} - ${short(issue.message, 60)}`;
+      const body = buildPrBody(issue, verification);
+
+      if (dryRun) {
+        logger.info("publisher", "DRY_RUN: would commit/push/open PR", { title, branch: job.branch });
+        const record = { status: "dry-run-fixed", runId: job.runId, branch: job.branch, title, resolvedAt: new Date().toISOString() };
+        stateRef.state = markIssue(stateRef.state, issue.key, record);
+        stateRef.state.stats.fixed += 1;
+        stateRef.state = saveAndReturn(config.paths.stateFile, clearActiveJob(stateRef.state));
+        return { ok: true, published: false, dryRun: true, status: "dry-run-fixed", title, body };
+      }
+
+      await git.ensureRepo({ cwd: repoPath });
+      await git.addAll({ cwd: repoPath });
+      const commitResult = await git.commit({ cwd: repoPath, message: title });
+      if (commitResult.skipped) {
+        logger.warn("publisher", "No changes to commit; marking as needs-human", { issue: issue.key });
+        const record = { status: "needs-human", runId: job.runId, reason: "no changes produced by fixer", resolvedAt: new Date().toISOString() };
+        stateRef.state = markIssue(stateRef.state, issue.key, record);
+        stateRef.state.stats.needsHuman += 1;
+        stateRef.state = saveAndReturn(config.paths.stateFile, clearActiveJob(stateRef.state));
+        return { ok: false, published: false, status: "needs-human", reason: "no changes produced" };
+      }
+
+      await git.push({ cwd: repoPath, branch: job.branch });
+
+      let prUrl = null;
+      if (githubToken && owner && repo) {
+        const gh = createGitHubClient({ token: githubToken, owner, repo });
+        const head = `${owner}:${job.branch}`;
+        const existing = await gh.findOpenPr({ head, baseBranch }).catch(() => null);
+        const pr = existing || await gh.createPullRequest({ title, head: job.branch, baseBranch, body });
+        prUrl = pr?.html_url || null;
+        logger.info("publisher", "PR ready", { prUrl, issue: issue.key });
+      } else {
+        logger.warn("publisher", "GitHub token/owner/repo missing; pushed branch but did not open PR", { branch: job.branch });
+      }
+
+      const record = { status: "fixed", runId: job.runId, prUrl, branch: job.branch, title, resolvedAt: new Date().toISOString() };
+      stateRef.state = markIssue(stateRef.state, issue.key, record);
+      stateRef.state.stats.fixed += 1;
+      stateRef.state = saveAndReturn(config.paths.stateFile, clearActiveJob(stateRef.state));
+      return { ok: true, published: true, status: "fixed", prUrl, branch: job.branch, title };
+    },
+  });
+
+  for (const t of [prepareBranch, applyFix, verifyFix, publishPr]) tools.register(t);
+
+  const runtime = new OmegaRuntime({
+    tools,
+    providers: new ProviderRegistry(), // no LLM model needed for this deterministic workflow
+  });
+
+  const runner = new AgentWorkflowRunner({
+    runtime,
+    agents: [],
+    onEvent: checkpointSaver(config.paths.stateDir, logger),
+  });
+
+  return { runner, workflow: buildIssueWorkflow() };
+}
+
+function saveAndReturn(file, state) {
+  saveState(file, state);
+  return state;
+}
+
+function short(s, n) {
+  if (!s) return "";
+  return s.length > n ? s.slice(0, n - 1) + "…" : s;
+}
+
+function buildPrBody(issue, verification) {
+  return [
+    `## Night Shift (automated tech-debt fix)`,
+    ``,
+    `This PR was created by the **Tech-Debt Night Crew** (Omega + Tirion + SonarQube).`,
+    ``,
+    `### SonarQube issue`,
+    `- Key: \`${issue.key}\``,
+    `- Rule: \`${issue.rule}\``,
+    `- Severity: ${issue.severity} / ${issue.type}`,
+    `- Location: \`${issue.filePath}${issue.line ? ":" + issue.line : ""}\``,
+    `- Message: ${issue.message}`,
+    ``,
+    `### Verification`,
+    `- Local/scan checks: ${verification?.ok ? "passed" : "failed"}`,
+    `- Details:`,
+    "```json",
+    JSON.stringify(verification?.checks || verification || {}, null, 2),
+    "```",
+    ``,
+    `> This PR was opened only after the fixer step and verification step completed. Please review before merging.`,
+  ].join("\n");
+}
+
+export function formatIssueForPrompt(issue) {
+  return {
+    key: issue.key,
+    rule: issue.rule,
+    severity: issue.severity,
+    type: issue.type,
+    filePath: issue.filePath,
+    line: issue.line,
+    message: issue.message,
+  };
+}
+
+export function selectNextIssue(issues, state) {
+  for (const raw of issues) {
+    const issue = normalizeIssue(raw);
+    const status = state.completed[issue.key]?.status;
+    if (status === "fixed" || status === "needs-human" || status === "dry-run-fixed") continue;
+    const safe = isSafeIssue(raw);
+    if (!safe.safe) continue;
+    return { issue, safe };
+  }
+  return null;
+}

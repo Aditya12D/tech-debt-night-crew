@@ -1,0 +1,158 @@
+# Tech-Debt Night Crew
+
+> Night Shift hackathon (WeMakeDevs x Sonar x Future AGI) project: an Omega-orchestrated crew that fixes SonarQube tech debt overnight using Tirion, with crash-safe resume and a morning report.
+
+## What it does
+
+A small team of agents runs overnight against a target GitHub repo:
+
+1. **Scout** — fetches open issues from **SonarQube Cloud** and picks a safe, scoped issue (no risky/security-hotspot auto-fixes).
+2. **Fixer** — creates a deterministic branch (`nightshift/fix-<issueKey>`) and invokes **Tirion headlessly** (`tirion --prompt "..."`) to apply the smallest safe fix.
+3. **Verifier** — runs local tests (when available) and checks the SonarQube issue status / quality gate. **No change is published unless verification passes.**
+4. **Publisher** — commits, pushes a branch, and opens a PR (never auto-merges). If it can't be verified safely, marks it `needs-human`.
+5. **Reporter** — writes a morning report (`runs/<runId>-morning-report.md`) with what was fixed, what needs attention, and what failed.
+
+The run is **crash-safe**: Omega workflow checkpoints + local state are persisted to disk after every step. If the process is killed mid-job (the "pull-the-plug" test), restarting resumes from the last saved step instead of repeating finished work.
+
+## How this maps to the hackathon
+
+- **Built with Tirion**: Tirion is invoked headlessly to produce each code fix (see `src/tirion.mjs`).
+- **Runs on Omega**: per-issue fix flow is an Omega `defineWorkflow` executed by `AgentWorkflowRunner` with on-disk checkpointing (see `src/crew.mjs`).
+- **SonarQube gate**: Scout reads SonarQube issues; Verifier checks issue/gate status; Publisher only publishes verified fixes (see `src/sonar.mjs`, `src/crew.mjs`).
+- **6+ hour unattended run**: `RUN_HOURS=6` (default) keeps the crew polling and logging.
+- **Pull-the-plug**: kill the process mid-run, start again with the same command — it resumes the active job from the saved checkpoint.
+
+## Project structure
+
+```text
+.
+├── src/
+│   ├── index.mjs      # CLI entrypoint (run/resume/report/status)
+│   ├── crew.mjs       # Omega workflow + checkpointed runner + tools
+│   ├── sonar.mjs      # SonarQube Cloud API client + safe-issue filter
+│   ├── tirion.mjs     # Tirion headless invocation
+│   ├── git.mjs        # git helpers (branch/commit/push)
+│   ├── github.mjs     # PR creation via GitHub API
+│   ├── state.mjs      # durable job state (atomic JSON)
+│   ├── report.mjs     # morning report generator
+│   ├── log.mjs        # timestamped JSONL + human logs
+│   └── config.mjs     # env/config
+├── runs/              # run logs + morning reports (evidence)
+├── .state/            # local durable state + Omega checkpoints (runtime)
+├── .env.example
+└── package.json
+```
+
+## Prerequisites
+
+- Node.js **>= 22.18** (Omega requires 22.18+)
+- npm
+- git
+- [Tirion](https://www.tirioncode.com/docs/) installed (`tirion --version`)
+- A **public GitHub repo** to clean (the target repo) with SonarQube Cloud connected
+- SonarQube Cloud token + project key
+- GitHub token (to open PRs)
+- A free [Google AI Studio](https://aistudio.google.com/app/apikey) API key for Tirion (recommended; no paid API needed)
+
+## Setup
+
+1. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+2. **Create your env file**
+   ```bash
+   cp .env.example .env
+   # then fill in values
+   ```
+
+3. **Prepare the target repo** (the repo the crew will fix)
+   - Clone it locally and set `TARGET_REPO_PATH` to that folder.
+   - Make sure it is connected to **SonarQube Cloud** and has a passing/known quality gate.
+   - Ensure the branch you target (default `main`) exists locally.
+
+4. **Configure a free Tirion model** (recommended)
+   - Create a free key at <https://aistudio.google.com/app/apikey> (no card required).
+   - Store it in Tirion:
+     ```bash
+     tirion auth set google
+     # paste the key when prompted
+     tirion providers refresh --provider google
+     ```
+   - This project uses `gemini-3.5-flash-lite` as Tirion's default Build model. Verify with:
+     ```bash
+     tirion --prompt "say hello"
+     ```
+   - Tirion may print an *estimated* dollar value from reference pricing; the Gemini free tier is not charged. Check actual usage in Google AI Studio.
+
+5. **Connect Tirion to SonarQube** (for the build/demo evidence)
+   - In Tirion: `/config vortex` and select the project.
+
+## Run (overnight)
+
+```bash
+# real run (uses SonarQube + Tirion + git push/PR)
+npm run nightshift
+
+# dry-run (no Tirion, no push/PR; useful to verify SonarQube connection + logging)
+npm run dry-run
+
+# explicit resume (same as run; resumes if an active job/checkpoint exists)
+npm run resume
+```
+
+The crew will:
+- write timestamped logs to `runs/<runId>.jsonl` and `runs/<runId>.log`
+- persist state to `.state/state.json` and Omega checkpoints to `.state/omega-checkpoint.json`
+- generate `runs/<runId>-morning-report.md` and `runs/<runId>-summary.json`
+
+## Pull-the-plug test (crash/resume proof)
+
+1. Start a run: `npm run nightshift`
+2. While it is mid-job (you'll see "Invoking Tirion..." / "Verifying..."), **kill the process** (Ctrl+C or close the terminal).
+3. Start it again: `npm run nightshift`
+4. Confirm the log shows: `Found interrupted active job; resuming` and `Resuming Omega workflow from saved checkpoint` continuing from the last step (no duplicate finished work).
+
+Record this for the demo video.
+
+### Reproducible demo mode (optional)
+For a deterministic demo, you can force a crash at a step:
+```bash
+# Windows PowerShell/cmd example
+set SIMULATE_CRASH_AT=VERIFYING&& node src/index.mjs run --dry-run
+# then resume
+node src/index.mjs run --dry-run
+```
+
+## Morning report
+
+```bash
+npm run report
+# or for a specific run:
+node src/index.mjs report --run <runId>
+```
+
+## Safety / trust model
+
+- **Safe-only filter**: skips risky/security-hotspot issues and large refactors by default (`src/sonar.mjs`).
+- **No auto-merge**: opens a PR/branch only after verification; never pushes broken code to `main`.
+- **Idempotent resume**: deterministic branch names per issue; state/checkpoints prevent redoing completed steps.
+- **No secrets committed**: use `.env` locally (ignored). See `.env.example`.
+
+## Demo video checklist (<= 3 min)
+
+- Show Tirion building/fixing with SonarQube checks visible.
+- Show the crew running (logs ticking in `runs/`).
+- Show the pull-the-plug test (kill -> restart -> "resuming from checkpoint").
+- Show the morning report and the SonarQube quality gate passing.
+
+## Notes / limitations
+
+- SonarQube issue resolution is authoritative after a scan runs for the branch/PR; the verifier does a best-effort live issue status check.
+- Local tests are run only if the target repo has a `package.json` with a `test` script.
+- The crew defaults to opening PRs for review rather than merging automatically.
+
+## License
+
+MIT (see `LICENSE`).

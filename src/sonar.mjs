@@ -1,0 +1,146 @@
+/**
+ * SonarQube Cloud API client (read-only + status checks).
+ * Docs: https://sonarcloud.io/web_api
+ */
+
+function authHeader(token) {
+  // SonarQube uses token as basic auth username with empty password.
+  const b64 = Buffer.from(`${token}:`).toString("base64");
+  return { Authorization: `Basic ${b64}` };
+}
+
+async function getJson(url, token) {
+  const res = await fetch(url, {
+    headers: { ...authHeader(token), Accept: "application/json" },
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(`SonarQube API ${res.status} ${res.statusText} for ${url}: ${text.slice(0, 500)}`);
+  }
+  return res.json();
+}
+
+export function createSonarClient({ host, token, organization, projectKey }) {
+  const base = host.replace(/\/$/, "");
+
+  return {
+    host,
+    projectKey,
+
+    async getQualityGate() {
+      const url = `${base}/api/qualitygates/project_status?projectKey=${encodeURIComponent(projectKey)}`;
+      return getJson(url, token);
+    },
+
+    async getOpenIssues({ page = 1, pageSize = 100 } = {}) {
+      // Fetch open, unresolved issues. We keep the query narrow & safe.
+      const params = new URLSearchParams({
+        organization,
+        componentKeys: projectKey,
+        issueStatuses: "OPEN,CONFIRMED",
+        p: String(page),
+        ps: String(pageSize),
+        s: "SEVERITY",
+        additionalFields: "_all",
+      });
+      const url = `${base}/api/issues/search?${params.toString()}`;
+      return getJson(url, token);
+    },
+
+    async getIssue(issueKey) {
+      const params = new URLSearchParams({ issues: issueKey, additionalFields: "_all" });
+      const url = `${base}/api/issues/search?${params.toString()}`;
+      const data = await getJson(url, token);
+      return (data.issues || [])[0] || null;
+    },
+
+    async getMeasures() {
+      const params = new URLSearchParams({
+        component: projectKey,
+        metricKeys: "bugs,vulnerabilities,code_smells,security_hotspots,duplicated_lines_density,coverage,ncloc",
+      });
+      const url = `${base}/api/measures/component?${params.toString()}`;
+      return getJson(url, token);
+    },
+
+    projectUrl() {
+      return `${base}/project/overview?id=${encodeURIComponent(projectKey)}`;
+    },
+
+    issueUrl(issueKey) {
+      return `${base}/project/issues?open=${encodeURIComponent(issueKey)}&id=${encodeURIComponent(projectKey)}`;
+    },
+  };
+}
+
+/**
+ * Filter to "safe" issues the crew can attempt automatically.
+ * Conservative by default: small code smells / obvious bugs, with a file location.
+ */
+const SAFE_RULE_PREFIXES = [
+  "javascript:S1481", // unused local variable
+  "javascript:S1854", // useless assignment
+  "typescript:S1481",
+  "typescript:S1854",
+  "python:S1481",
+  "python:S1854",
+  "java:S1481",
+  "java:S1854",
+  "java:S1068",  // unused private field
+  "java:S1144",  // unused private method
+  "common-",
+];
+
+const RISKY_TYPES = new Set(["SECURITY_HOTSPOT", "VULNERABILITY"]);
+
+export function isSafeIssue(issue) {
+  if (!issue) return { safe: false, reason: "missing issue" };
+  if (RISKY_TYPES.has(issue.type) && issue.severity === "BLOCKER") {
+    return { safe: false, reason: "high-risk security issue" };
+  }
+  // Require a concrete file location so Tirion has something to edit.
+  const comp = issue.component || "";
+  if (!comp.includes(":")) return { safe: false, reason: "no file component" };
+  if (!issue.line && !(issue.textRange && issue.textRange.startLine)) {
+    // Allow file-level issues only if they look like simple cleanup rules.
+  }
+  const rule = issue.rule || "";
+  const isSimple = SAFE_RULE_PREFIXES.some((p) => rule.startsWith(p)) ||
+    ["CODE_SMELL"].includes(issue.type);
+  if (!isSimple) return { safe: false, reason: `rule not in safe list (${rule})` };
+  // Avoid huge effort items.
+  const effort = parseEffortMinutes(issue.effort || issue.debt);
+  if (effort !== null && effort > 30) return { safe: false, reason: `too large (${issue.effort || issue.debt})` };
+  return { safe: true, reason: "safe" };
+}
+
+function parseEffortMinutes(effort) {
+  if (!effort || typeof effort !== "string") return null;
+  const m = effort.match(/(\d+)min/);
+  if (m) return Number(m[1]);
+  const h = effort.match(/(\d+)h/);
+  if (h) return Number(h[1]) * 60;
+  const d = effort.match(/(\d+)d/);
+  if (d) return Number(d[1]) * 8 * 60;
+  return null;
+}
+
+export function normalizeIssue(issue) {
+  const component = issue.component || "";
+  // Sonar component is usually "projectKey:path/to/file"
+  const filePath = component.includes(":") ? component.split(":").slice(1).join(":") : component;
+  return {
+    key: issue.key,
+    rule: issue.rule,
+    severity: issue.severity,
+    type: issue.type,
+    message: issue.message,
+    component,
+    filePath,
+    line: issue.line || issue.textRange?.startLine || null,
+    endLine: issue.textRange?.endLine || null,
+    effort: issue.effort || issue.debt || null,
+    status: issue.status,
+    url: null,
+  };
+}

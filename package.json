@@ -1,0 +1,25 @@
+{
+  "name": "tech-debt-night-crew",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Night Shift hackathon: an Omega-orchestrated crew that fixes SonarQube tech debt overnight using Tirion.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/index.mjs",
+    "nightshift": "node src/index.mjs run",
+    "resume": "node src/index.mjs resume",
+    "report": "node src/index.mjs report",
+    "dry-run": "node src/index.mjs run --dry-run",
+    "check": "node --check src/index.mjs"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.4.2",
+    "@future-agi/omega-memory": "^1.4.2",
+    "@future-agi/omega-sdk": "^1.4.2",
+    "dotenv": "^16.4.5"
+  }
+}
