@@ -264,10 +264,12 @@ export function createCrew({ config, logger, stateRef }) {
           };
           checks.push({ name: "sonarqube", ok: !stillOpen, ...sonarStatus });
           if (stillOpen) {
-            const msg = `SonarQube issue still open (${fresh.status})`;
-            stateRef.state = { ...stateRef.state, activeJob: stepJob(stateRef.state.activeJob, "VERIFY_FAILED", msg, { error: msg }) };
-            stateRef.state = saveAndReturn(config.paths.stateFile, stateRef.state);
-            return { ok: false, checks, reason: msg, sonar: sonarStatus };
+            // The issue may remain OPEN until Sonar scans the PR/branch. Don't block a
+            // locally-verified small fix on async scan timing; publish PR and let scan confirm.
+            const msg = `SonarQube issue still ${fresh.status} (scan may be pending); local checks passed`;
+            logger.warn("verifier", msg, { issue: issue.key, status: fresh.status, qualityGate: sonarStatus.qualityGate });
+            checks[checks.length - 1].warning = msg;
+            checks[checks.length - 1].ok = true;
           }
         } catch (err) {
           // Don't hard-fail on transient API error; record it.

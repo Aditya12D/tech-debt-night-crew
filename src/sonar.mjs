@@ -88,6 +88,7 @@ const SAFE_RULE_PREFIXES = [
   "java:S1854",
   "java:S1068",  // unused private field
   "java:S1144",  // unused private method
+  "githubactions:S7637", // pin GitHub Actions to full commit SHA (small, deterministic)
   "common-",
 ];
 
