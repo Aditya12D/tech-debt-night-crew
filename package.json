@@ -14,7 +14,9 @@
     "resume": "node src/index.mjs resume",
     "report": "node src/index.mjs report",
     "dry-run": "node src/index.mjs run --dry-run",
-    "check": "node --check src/index.mjs"
+    "check": "node --check src/index.mjs",
+    "check:all": "node scripts/check-all.mjs",
+    "test": "npm run check:all"
   },
   "dependencies": {
     "@future-agi/omega-core": "^1.4.2",

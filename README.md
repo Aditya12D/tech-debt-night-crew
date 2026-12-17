@@ -89,6 +89,16 @@ The run is **crash-safe**: Omega workflow checkpoints + local state are persiste
 5. **Connect Tirion to SonarQube** (for the build/demo evidence)
    - In Tirion: `/config vortex` and select the project.
 
+6. **Enable the SonarQube Cloud check on `main`**
+   - Import this repository into SonarQube Cloud with the project key
+     `Aditya12D_tech-debt-night-crew` and organization `aditya12d`.
+   - Add a repository secret named `SONAR_TOKEN` (GitHub Actions reads it in
+     `.github/workflows/sonar.yml`). You can set it without printing it:
+     ```bash
+     gh secret set SONAR_TOKEN --repo Aditya12D/tech-debt-night-crew
+     ```
+   - Push to `main` and confirm the Quality Gate is **Passed** in SonarQube Cloud.
+
 ## Run (overnight)
 
 ```bash
