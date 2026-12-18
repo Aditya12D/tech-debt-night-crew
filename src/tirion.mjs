@@ -54,8 +54,24 @@ export async function runTirionFix({ tirionCmd, cwd, issue, dryRun, logger }) {
   return { ...result, prompt, promptFile, summary };
 }
 
+function ruleGuidance(rule) {
+  // Learned from a real run: dropping the capture group from /(\d+)min/ does
+  // NOT clear javascript:S8786. Sonar wants the regex anchored so the
+  // backtracking path is bounded.
+  if (rule === "javascript:S8786" || rule === "typescript:S8786") {
+    return [
+      `Rule-specific guidance:`,
+      `- Anchor the regular expression with ^ and $ (for example /^(\\d+)min$/).`,
+      `- Do NOT just remove the capturing group; Sonar still reports super-linear backtracking.`,
+      `- Keep the captured value so the surrounding code needs no rewrite.`,
+    ];
+  }
+  return [];
+}
+
 function buildPrompt(issue) {
   const location = issue.line ? `${issue.filePath}:${issue.line}` : issue.filePath;
+  const guidance = ruleGuidance(issue.rule || "");
   return [
     `Fix this SonarQube issue in the repository.`,
     ``,
@@ -70,7 +86,10 @@ function buildPrompt(issue) {
     `- Keep behavior the same except for the fix.`,
     `- If tests or types are affected, update them minimally.`,
     `- After editing, ensure the code compiles/lints if possible.`,
+    `- Confirm the fix addresses the reported rule itself, not only that tests pass.`,
     ``,
+    ...guidance,
+    ...(guidance.length ? [""] : []),
     `Return when the fix is applied.`,
   ].join("\n");
 }
