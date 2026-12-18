@@ -339,13 +339,25 @@ export function createCrew({ config, logger, stateRef }) {
       await git.ensureRepo({ cwd: repoPath });
       await git.addAll({ cwd: repoPath });
       const commitResult = await git.commit({ cwd: repoPath, message: title });
+      let alreadyCommitted = false;
       if (commitResult.skipped) {
-        logger.warn("publisher", "No changes to commit; marking as needs-human", { issue: issue.key });
-        const record = { status: "needs-human", runId: job.runId, reason: "no changes produced by fixer", resolvedAt: new Date().toISOString() };
-        stateRef.state = markIssue(stateRef.state, issue.key, record);
-        stateRef.state.stats.needsHuman += 1;
-        stateRef.state = saveAndReturn(config.paths.stateFile, clearActiveJob(stateRef.state));
-        return { ok: false, published: false, status: "needs-human", reason: "no changes produced" };
+        const ahead = await git.commitsAhead({ cwd: repoPath, baseBranch }).catch(() => ({ ok: false, count: 0 }));
+        if (ahead.ok && ahead.count > 0) {
+          alreadyCommitted = true;
+          logger.info("publisher", "No new changes to commit, but branch already has commits; publishing existing fix", {
+            issue: issue.key,
+            branch: job.branch,
+            ahead: ahead.count,
+            baseRef: ahead.ref,
+          });
+        } else {
+          logger.warn("publisher", "No changes to commit; marking as needs-human", { issue: issue.key });
+          const record = { status: "needs-human", runId: job.runId, reason: "no changes produced by fixer", resolvedAt: new Date().toISOString() };
+          stateRef.state = markIssue(stateRef.state, issue.key, record);
+          stateRef.state.stats.needsHuman += 1;
+          stateRef.state = saveAndReturn(config.paths.stateFile, clearActiveJob(stateRef.state));
+          return { ok: false, published: false, status: "needs-human", reason: "no changes produced" };
+        }
       }
 
       await git.push({ cwd: repoPath, branch: job.branch });

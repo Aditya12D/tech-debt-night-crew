@@ -71,3 +71,15 @@ export async function diffStat({ cwd }) {
   const r = await git("diff --stat HEAD~1..HEAD", { cwd });
   return r.ok ? r.stdout.trim() : "";
 }
+
+export async function commitsAhead({ cwd, baseBranch }) {
+  // Prefer origin/<base> (freshly fetched) but fall back to local base.
+  for (const ref of [`origin/${baseBranch}`, baseBranch]) {
+    const r = await git(`rev-list --count ${ref}..HEAD`, { cwd });
+    if (r.ok) {
+      const n = Number(String(r.stdout).trim());
+      return { ok: true, ref, count: Number.isFinite(n) ? n : 0 };
+    }
+  }
+  return { ok: false, ref: baseBranch, count: 0 };
+}
