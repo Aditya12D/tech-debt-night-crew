@@ -145,9 +145,15 @@ node src/index.mjs run --dry-run
 
 - Submission repo: https://github.com/Aditya12D/tech-debt-night-crew
 - Demo target repo: https://github.com/Aditya12D/nightshift-demo-target
-- Example real fix PR: https://github.com/Aditya12D/nightshift-demo-target/pull/1
 - SonarCloud (submission): https://sonarcloud.io/project/overview?id=Aditya12D_tech-debt-night-crew
 - SonarCloud (target): https://sonarcloud.io/project/overview?id=Aditya12D_nightshift-demo-target
+- Real fix PRs: [#1](https://github.com/Aditya12D/nightshift-demo-target/pull/1) (full SHA pin), [#2](https://github.com/Aditya12D/nightshift-demo-target/pull/2) (anchored regex). PR #3 was merged, and PR #4 was closed after human review found the bot's unanchored regex did not actually clear `javascript:S8786`; the correct anchored fix went to `main` directly. This honest failure/review path is part of the demo.
+- Pull-the-plug proof: `runs/CRASH-RESUME-PROOF.md` (deterministic `SIMULATE_CRASH_AT=VERIFYING` kill + resume from saved Omega superstep).
+- Unattended 6+ hour run log: `runs/nightshift-20261218T194719Z.log` (started `2026-12-18T19:47:19Z`; the crew keeps polling SonarQube every 60 s until the 6 h deadline).
+- Demo video: `docs/night-shift-demo.mp4` (generated from the real logs by `tools/make_demo_video.py`).
+- Morning report + summary JSON: `runs/<runId>-morning-report.md` and `runs/<runId>-summary.json`.
+- Feedback form drafts: `docs/feedback-drafts.md`. The official form is linked from the logged-in WeMakeDevs submission page; no public URL is published on the hackathon site.
+- Social post drafts (with exact sponsor handles): `docs/social-posts.md`.
 - Run logs and morning reports are kept in `runs/`; durable state/checkpoints are in `.state/` (runtime-only, not committed).
 
 ## Secret hygiene
@@ -186,6 +192,8 @@ node src/index.mjs report --run <runId>
 - SonarQube issue resolution is authoritative after a scan runs for the branch/PR; the verifier does a best-effort live issue status check.
 - Local tests are run only if the target repo has a `package.json` with a `test` script.
 - The crew defaults to opening PRs for review rather than merging automatically.
+- For `javascript:S8786`, removing a capture group is not enough; the regex must be anchored. Tirion's prompt now includes that rule-specific guidance (commit `1c669f3`). An earlier PR demonstrating the miss was closed rather than merged.
+- Both SonarCloud projects have no coverage harness by design, so `sonar.coverage.exclusions` is set explicitly instead of faking coverage data.
 
 ## License
 
