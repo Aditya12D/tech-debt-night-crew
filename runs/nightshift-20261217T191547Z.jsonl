@@ -1,0 +1,12 @@
+{"ts":"2026-12-17T19:15:47.896Z","level":"INFO","agent":"system","msg":"Night Shift starting","data":{"runId":"nightshift-20261217T191547Z","dryRun":true,"targetRepoPath":"C:\\Users\\Aditya Dev Sharma\\Desktop\\nightshift-demo-target","sonarProject":"Aditya12D_nightshift-demo-target","runHours":6,"maxIssuesPerRun":20}}
+{"ts":"2026-12-17T19:15:47.898Z","level":"INFO","agent":"system","msg":"Tip: to simulate pull-the-plug, kill this process mid-job and run the same command again.","data":{}}
+{"ts":"2026-12-17T19:15:47.901Z","level":"INFO","agent":"scout","msg":"Fetching SonarQube issues","data":{"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}}
+{"ts":"2026-12-17T19:15:49.137Z","level":"INFO","agent":"scout","msg":"SonarQube issues fetched","data":{"count":1,"total":1}}
+{"ts":"2026-12-17T19:15:49.169Z","level":"INFO","agent":"scout","msg":"Skipping issue (not safe/eligible)","data":{"issueKey":"AaKFZAXesFIPReADATVP","rule":"githubactions:S7637","reason":"rule not in safe list (githubactions:S7637)"}}
+{"ts":"2026-12-17T19:15:49.635Z","level":"INFO","agent":"scout","msg":"Quality gate status","data":{"status":"NONE"}}
+{"ts":"2026-12-17T19:15:49.637Z","level":"INFO","agent":"scout","msg":"No safe actionable SonarQube issues found right now.","data":{"remainingMs":21598262}}
+{"ts":"2026-12-17T19:16:49.644Z","level":"INFO","agent":"scout","msg":"Fetching SonarQube issues","data":{"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}}
+{"ts":"2026-12-17T19:16:51.688Z","level":"INFO","agent":"scout","msg":"SonarQube issues fetched","data":{"count":1,"total":1}}
+{"ts":"2026-12-17T19:16:51.690Z","level":"INFO","agent":"scout","msg":"Skipping issue (not safe/eligible)","data":{"issueKey":"AaKFZAXesFIPReADATVP","rule":"githubactions:S7637","reason":"rule not in safe list (githubactions:S7637)"}}
+{"ts":"2026-12-17T19:16:52.075Z","level":"INFO","agent":"scout","msg":"Quality gate status","data":{"status":"NONE"}}
+{"ts":"2026-12-17T19:16:52.076Z","level":"INFO","agent":"scout","msg":"No safe actionable SonarQube issues found right now.","data":{"remainingMs":21535823}}

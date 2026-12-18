@@ -128,12 +128,34 @@ Record this for the demo video.
 
 ### Reproducible demo mode (optional)
 For a deterministic demo, you can force a crash at a step:
-```bash
-# Windows PowerShell/cmd example
+
+Windows (PowerShell/cmd):
+```bat
 set SIMULATE_CRASH_AT=VERIFYING&& node src/index.mjs run --dry-run
-# then resume
 node src/index.mjs run --dry-run
 ```
+
+macOS/Linux:
+```bash
+SIMULATE_CRASH_AT=VERIFYING node src/index.mjs run --dry-run
+node src/index.mjs run --dry-run
+```
+
+## Evidence / submission links
+
+- Submission repo: https://github.com/Aditya12D/tech-debt-night-crew
+- Demo target repo: https://github.com/Aditya12D/nightshift-demo-target
+- Example real fix PR: https://github.com/Aditya12D/nightshift-demo-target/pull/1
+- SonarCloud (submission): https://sonarcloud.io/project/overview?id=Aditya12D_tech-debt-night-crew
+- SonarCloud (target): https://sonarcloud.io/project/overview?id=Aditya12D_nightshift-demo-target
+- Run logs and morning reports are kept in `runs/`; durable state/checkpoints are in `.state/` (runtime-only, not committed).
+
+## Secret hygiene
+
+If a Sonar token is ever pasted into chat or a ticket, rotate it immediately:
+1. Generate a replacement token in SonarCloud (**My Account → Security**).
+2. Update `SONAR_TOKEN` in both GitHub repositories.
+3. Update the local `.env` and revoke the exposed token.
 
 ## Morning report
 
@@ -150,12 +172,14 @@ node src/index.mjs report --run <runId>
 - **Idempotent resume**: deterministic branch names per issue; state/checkpoints prevent redoing completed steps.
 - **No secrets committed**: use `.env` locally (ignored). See `.env.example`.
 
-## Demo video checklist (<= 3 min)
+## Demo video script (<= 3 min)
 
-- Show Tirion building/fixing with SonarQube checks visible.
-- Show the crew running (logs ticking in `runs/`).
-- Show the pull-the-plug test (kill -> restart -> "resuming from checkpoint").
-- Show the morning report and the SonarQube quality gate passing.
+1. **0:00–0:25** — SonarCloud issue + Quality Gate on `main`.
+2. **0:25–1:10** — Start the crew; show the log selecting the issue and invoking Tirion.
+3. **1:10–1:30** — Show Tirion's patch/commit and local tests passing.
+4. **1:30–2:10** — Pull the plug: trigger/kill mid-step, restart, show `resuming from saved checkpoint`.
+5. **2:10–2:45** — Show the opened PR (never merged by the bot) and the morning report.
+6. **2:45–3:00** — Show the green Quality Gate and the run log timestamps.
 
 ## Notes / limitations
 

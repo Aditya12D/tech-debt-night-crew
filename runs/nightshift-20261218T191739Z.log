@@ -1,0 +1,24 @@
+[2026-12-18T19:17:39.636Z] [INFO] [system] Night Shift starting {"runId":"nightshift-20261218T191739Z","dryRun":false,"targetRepoPath":"C:\\Users\\Aditya Dev Sharma\\Desktop\\nightshift-demo-target","sonarProject":"Aditya12D_nightshift-demo-target","runHours":0.05,"maxIssuesPerRun":1}
+[2026-12-18T19:17:39.637Z] [INFO] [system] Tip: to simulate pull-the-plug, kill this process mid-job and run the same command again. {}
+[2026-12-18T19:17:39.639Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T19:17:40.364Z] [INFO] [scout] SonarQube issues fetched {"count":1,"total":1}
+[2026-12-18T19:17:40.369Z] [INFO] [scout] Selected next issue {"issue":{"key":"AaKKlJW4vi63LrduWi31","rule":"javascript:S8786","severity":"MAJOR","type":"CODE_SMELL","filePath":"src/format.js","line":7,"message":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."},"safeReason":"safe"}
+[2026-12-18T19:17:40.388Z] [INFO] [omega] Starting Omega workflow for issue {"issueKey":"AaKKlJW4vi63LrduWi31","branch":"nightshift/fix-AaKKlJW4vi63LrduWi31"}
+[2026-12-18T19:17:40.409Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":0,"next":["prepare_branch"],"completed":["input"]}
+[2026-12-18T19:17:40.414Z] [INFO] [scout] Preparing branch {"issueKey":"AaKKlJW4vi63LrduWi31","branch":"nightshift/fix-AaKKlJW4vi63LrduWi31","baseBranch":"main","dryRun":false}
+[2026-12-18T19:17:42.027Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":1,"next":["apply_fix"],"completed":["input","prepare_branch"]}
+[2026-12-18T19:17:42.029Z] [INFO] [fixer] Applying fix via Tirion {"issue":"AaKKlJW4vi63LrduWi31","rule":"javascript:S8786","file":"src/format.js","line":7}
+[2026-12-18T19:17:42.034Z] [INFO] [fixer] Invoking Tirion headlessly {"cmd":"tirion --prompt @\"C:\\Users\\Aditya Dev Sharma\\Desktop\\nightshift-demo-target\\.nightshift\\prompt-AaKKlJW4vi63LrduWi31.txt\"","issue":"AaKKlJW4vi63LrduWi31","file":"src/format.js","line":7,"promptFile":"C:\\Users\\Aditya Dev Sharma\\Desktop\\nightshift-demo-target\\.nightshift\\prompt-AaKKlJW4vi63LrduWi31.txt"}
+[2026-12-18T19:19:03.401Z] [INFO] [fixer] Tirion finished {"ok":true,"code":0,"signal":null,"durationMs":81365,"killedByTimeout":false,"stdoutTail":"I have fixed the SonarQube issue (javascript:S8786) in `src/format.js` by anchoring the regular expression (`/(\\d+)min/` -> `/^(\\d+)min$/`), eliminating super-linear backtracking performance. All tests pass successfully.\n\nI have simplified the regular expression in `src/format.js` by anchoring it (`/^(\\d+)min$/`) to prevent super-linear backtracking performance as reported by SonarQube rule javascript...
+[2026-12-18T19:19:03.411Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":2,"next":["verify_fix"],"completed":["input","prepare_branch","apply_fix"]}
+[2026-12-18T19:19:03.414Z] [INFO] [verifier] Verifying fix {"issue":"AaKKlJW4vi63LrduWi31","dryRun":false}
+[2026-12-18T19:19:05.784Z] [WARN] [verifier] SonarQube issue still OPEN (scan may be pending); local checks passed {"issue":"AaKKlJW4vi63LrduWi31","status":"OPEN","qualityGate":"ERROR"}
+[2026-12-18T19:19:05.792Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":3,"next":["publish_pr"],"completed":["input","prepare_branch","apply_fix","verify_fix"]}
+[2026-12-18T19:19:05.795Z] [INFO] [publisher] Publishing result {"issue":"AaKKlJW4vi63LrduWi31","dryRun":false}
+[2026-12-18T19:19:11.193Z] [INFO] [publisher] PR ready {"prUrl":"https://github.com/Aditya12D/nightshift-demo-target/pull/2","issue":"AaKKlJW4vi63LrduWi31"}
+[2026-12-18T19:19:11.202Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":4,"next":["final"],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr"]}
+[2026-12-18T19:19:11.206Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":5,"next":[],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr","final"]}
+[2026-12-18T19:19:11.211Z] [EVENT] [omega] checkpoint saved {"phase":"finished","superstep":5,"next":[],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr","final"]}
+[2026-12-18T19:19:11.213Z] [INFO] [omega] Workflow finished {"issueKey":"AaKKlJW4vi63LrduWi31","status":"succeeded"}
+[2026-12-18T19:19:13.228Z] [INFO] [system] Night Shift finished (time/limit reached) {"runId":"nightshift-20261218T191739Z","attempted":1,"deadlineReached":false}
+[2026-12-18T19:19:13.232Z] [INFO] [reporter] Morning report written {"outPath":"C:\\Users\\Aditya Dev Sharma\\Desktop\\hack\\runs\\nightshift-20261218T191739Z-morning-report.md","jsonPath":"C:\\Users\\Aditya Dev Sharma\\Desktop\\hack\\runs\\nightshift-20261218T191739Z-summary.json"}

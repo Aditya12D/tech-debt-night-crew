@@ -1,0 +1,12 @@
+[2026-12-17T19:15:47.896Z] [INFO] [system] Night Shift starting {"runId":"nightshift-20261217T191547Z","dryRun":true,"targetRepoPath":"C:\\Users\\Aditya Dev Sharma\\Desktop\\nightshift-demo-target","sonarProject":"Aditya12D_nightshift-demo-target","runHours":6,"maxIssuesPerRun":20}
+[2026-12-17T19:15:47.898Z] [INFO] [system] Tip: to simulate pull-the-plug, kill this process mid-job and run the same command again. {}
+[2026-12-17T19:15:47.901Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-17T19:15:49.137Z] [INFO] [scout] SonarQube issues fetched {"count":1,"total":1}
+[2026-12-17T19:15:49.169Z] [INFO] [scout] Skipping issue (not safe/eligible) {"issueKey":"AaKFZAXesFIPReADATVP","rule":"githubactions:S7637","reason":"rule not in safe list (githubactions:S7637)"}
+[2026-12-17T19:15:49.635Z] [INFO] [scout] Quality gate status {"status":"NONE"}
+[2026-12-17T19:15:49.637Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":21598262}
+[2026-12-17T19:16:49.644Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-17T19:16:51.688Z] [INFO] [scout] SonarQube issues fetched {"count":1,"total":1}
+[2026-12-17T19:16:51.690Z] [INFO] [scout] Skipping issue (not safe/eligible) {"issueKey":"AaKFZAXesFIPReADATVP","rule":"githubactions:S7637","reason":"rule not in safe list (githubactions:S7637)"}
+[2026-12-17T19:16:52.075Z] [INFO] [scout] Quality gate status {"status":"NONE"}
+[2026-12-17T19:16:52.076Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":21535823}

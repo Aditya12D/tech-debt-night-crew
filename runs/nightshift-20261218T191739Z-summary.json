@@ -1,0 +1,36 @@
+{
+  "runId": "nightshift-20261218T191739Z",
+  "generatedAt": "2026-12-18T19:19:13.230Z",
+  "target": {
+    "repo": "Aditya12D/nightshift-demo-target",
+    "branch": "main",
+    "sonarProject": "Aditya12D_nightshift-demo-target"
+  },
+  "totals": {
+    "fixed": 1,
+    "needsHuman": 1,
+    "failed": 0
+  },
+  "thisRun": {
+    "fixed": [
+      {
+        "key": "AaKKlJW4vi63LrduWi31",
+        "status": "fixed",
+        "runId": "nightshift-20261218T191739Z",
+        "prUrl": "https://github.com/Aditya12D/nightshift-demo-target/pull/2",
+        "branch": "nightshift/fix-AaKKlJW4vi63LrduWi31",
+        "title": "fix(sonar): javascript:S8786 - Simplify this regular expression to reduce its runtime, as …",
+        "resolvedAt": "2026-12-18T19:19:11.194Z"
+      }
+    ],
+    "needsHuman": []
+  },
+  "activeJob": null,
+  "stats": {
+    "runs": 3,
+    "fixed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "needsHuman": 1
+  }
+}
