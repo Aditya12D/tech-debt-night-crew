@@ -180,6 +180,16 @@ node src/index.mjs report --run <runId>
 
 ## Demo video script (<= 3 min)
 
+The video in `docs/night-shift-demo.mp4` is generated from the real run logs by
+`tools/make_demo_video.py` (requires `Pillow` and `imageio-ffmpeg`):
+
+```bash
+python tools/make_demo_video.py runs/<six-hour-runId>.log
+```
+
+It renders 1280x720 H.264 at 30 fps and stays under 3 minutes. Re-run it after
+the 6+ hour log completes so the endurance slide shows the full wall-clock span.
+
 1. **0:00–0:25** — SonarCloud issue + Quality Gate on `main`.
 2. **0:25–1:10** — Start the crew; show the log selecting the issue and invoking Tirion.
 3. **1:10–1:30** — Show Tirion's patch/commit and local tests passing.
