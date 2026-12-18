@@ -1,0 +1,28 @@
+[2026-12-18T19:33:13.724Z] [INFO] [system] Night Shift starting {"runId":"nightshift-20261218T193313Z","dryRun":true,"targetRepoPath":"C:\\Users\\Aditya Dev Sharma\\Desktop\\nightshift-demo-target","sonarProject":"","runHours":0.05,"maxIssuesPerRun":1}
+[2026-12-18T19:33:13.725Z] [INFO] [system] Tip: to simulate pull-the-plug, kill this process mid-job and run the same command again. {}
+[2026-12-18T19:33:13.726Z] [WARN] [scout] DRY_RUN without SonarQube creds: using a sample issue for demo. {}
+[2026-12-18T19:33:13.806Z] [INFO] [scout] Selected next issue {"issue":{"key":"DRYRUN-SAMPLE-1","rule":"javascript:S1481","severity":"MINOR","type":"CODE_SMELL","filePath":"src/example.js","line":12,"message":"Remove this unused local variable 'unusedValue'."},"safeReason":"dry-run sample"}
+[2026-12-18T19:33:13.826Z] [INFO] [omega] Starting Omega workflow for issue {"issueKey":"DRYRUN-SAMPLE-1","branch":"nightshift/fix-DRYRUN-SAMPLE-1"}
+[2026-12-18T19:33:13.848Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":0,"next":["prepare_branch"],"completed":["input"]}
+[2026-12-18T19:33:13.855Z] [INFO] [scout] Preparing branch {"issueKey":"DRYRUN-SAMPLE-1","branch":"nightshift/fix-DRYRUN-SAMPLE-1","baseBranch":"main","dryRun":true}
+[2026-12-18T19:33:13.864Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":1,"next":["apply_fix"],"completed":["input","prepare_branch"]}
+[2026-12-18T19:33:13.867Z] [INFO] [fixer] Applying fix via Tirion {"issue":"DRYRUN-SAMPLE-1","rule":"javascript:S1481","file":"src/example.js","line":12}
+[2026-12-18T19:33:13.871Z] [INFO] [fixer] DRY_RUN: would invoke Tirion {"tirionCmd":"tirion","prompt":"Fix this SonarQube issue in the repository.\n\nRule: javascript:S1481\nSeverity: MINOR (CODE_SMELL)\nLocation: src/example.js:12\nMessage: Remove this unused local variable 'unusedValue'.\n\nConstraints:\n- Make the smallest safe change that resolves this exact issue.\n- Do not refactor unrelated code.\n- Keep behavior the same except for the fix.\n- If tests or types are affected, update them minimally.\n- After editing, ensure the code compiles/lints if possible...
+[2026-12-18T19:33:13.879Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":2,"next":["verify_fix"],"completed":["input","prepare_branch","apply_fix"]}
+[2026-12-18T19:33:13.882Z] [INFO] [verifier] Verifying fix {"issue":"DRYRUN-SAMPLE-1","dryRun":true}
+[2026-12-18T19:33:13.885Z] [WARN] [system] SIMULATE_CRASH_AT=VERIFYING triggered - exiting now to simulate pull-the-plug {"step":"VERIFYING"}
+[2026-12-18T19:33:39.332Z] [INFO] [system] Night Shift starting {"runId":"nightshift-20261218T193313Z","dryRun":true,"targetRepoPath":"C:\\Users\\Aditya Dev Sharma\\Desktop\\nightshift-demo-target","sonarProject":"","runHours":0.001,"maxIssuesPerRun":1}
+[2026-12-18T19:33:39.332Z] [INFO] [system] Tip: to simulate pull-the-plug, kill this process mid-job and run the same command again. {}
+[2026-12-18T19:33:39.333Z] [WARN] [system] Found interrupted active job; resuming {"issueKey":"DRYRUN-SAMPLE-1","step":"VERIFYING","branch":"nightshift/fix-DRYRUN-SAMPLE-1"}
+[2026-12-18T19:33:39.341Z] [INFO] [omega] Resuming Omega workflow from saved checkpoint {"workflowRunId":"workflow_run_9119226f-c2dc-41d2-b306-65c00b13043c","phase":"after_superstep","superstep":2,"next":["verify_fix"],"completed":["input","prepare_branch","apply_fix"]}
+[2026-12-18T19:33:39.353Z] [INFO] [verifier] Verifying fix {"issue":"DRYRUN-SAMPLE-1","dryRun":true}
+[2026-12-18T19:33:39.360Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":3,"next":["publish_pr"],"completed":["input","prepare_branch","apply_fix","verify_fix"]}
+[2026-12-18T19:33:39.362Z] [INFO] [publisher] Publishing result {"issue":"DRYRUN-SAMPLE-1","dryRun":true}
+[2026-12-18T19:33:39.364Z] [INFO] [publisher] DRY_RUN: would commit/push/open PR {"title":"fix(sonar): javascript:S1481 - Remove this unused local variable 'unusedValue'.","branch":"nightshift/fix-DRYRUN-SAMPLE-1"}
+[2026-12-18T19:33:39.368Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":4,"next":["final"],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr"]}
+[2026-12-18T19:33:39.375Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":5,"next":[],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr","final"]}
+[2026-12-18T19:33:39.379Z] [EVENT] [omega] checkpoint saved {"phase":"finished","superstep":5,"next":[],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr","final"]}
+[2026-12-18T19:33:39.380Z] [INFO] [omega] Workflow finished {"issueKey":"DRYRUN-SAMPLE-1","status":"succeeded"}
+[2026-12-18T19:33:39.383Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":3599}
+[2026-12-18T19:34:39.394Z] [INFO] [system] Night Shift finished (time/limit reached) {"runId":"nightshift-20261218T193313Z","attempted":0,"deadlineReached":true}
+[2026-12-18T19:34:39.400Z] [INFO] [reporter] Morning report written {"outPath":"C:\\Users\\Aditya Dev Sharma\\Desktop\\hack\\runs\\nightshift-20261218T193313Z-morning-report.md","jsonPath":"C:\\Users\\Aditya Dev Sharma\\Desktop\\hack\\runs\\nightshift-20261218T193313Z-summary.json"}

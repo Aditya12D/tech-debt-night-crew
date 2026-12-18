@@ -1,0 +1,35 @@
+{
+  "runId": "nightshift-20261218T193313Z",
+  "generatedAt": "2026-12-18T19:34:39.397Z",
+  "target": {
+    "repo": "Aditya12D/nightshift-demo-target",
+    "branch": "main",
+    "sonarProject": ""
+  },
+  "totals": {
+    "fixed": 2,
+    "needsHuman": 1,
+    "failed": 0
+  },
+  "thisRun": {
+    "fixed": [
+      {
+        "key": "DRYRUN-SAMPLE-1",
+        "status": "dry-run-fixed",
+        "runId": "nightshift-20261218T193313Z",
+        "branch": "nightshift/fix-DRYRUN-SAMPLE-1",
+        "title": "fix(sonar): javascript:S1481 - Remove this unused local variable 'unusedValue'.",
+        "resolvedAt": "2026-12-18T19:33:39.364Z"
+      }
+    ],
+    "needsHuman": []
+  },
+  "activeJob": null,
+  "stats": {
+    "runs": 8,
+    "fixed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "needsHuman": 1
+  }
+}
