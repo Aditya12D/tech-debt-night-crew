@@ -1,0 +1,109 @@
+{
+  "runId": "nightshift-20261219T101200Z",
+  "generatedAt": "2026-12-19T16:12:27.424Z",
+  "target": {
+    "repo": "Aditya12D/nightshift-demo-target",
+    "branch": "main",
+    "sonarProject": "Aditya12D_nightshift-demo-target"
+  },
+  "totals": {
+    "fixed": 7,
+    "needsHuman": 0,
+    "failed": 0
+  },
+  "thisRun": {
+    "fixed": [
+      {
+        "key": "AaKNtnLSCHlC6LN3ryiP",
+        "status": "fixed",
+        "runId": "nightshift-20261219T101200Z",
+        "prUrl": "https://github.com/Aditya12D/nightshift-demo-target/pull/6",
+        "branch": "nightshift/fix-AaKNtnLSCHlC6LN3ryiP",
+        "title": "fix(sonar): javascript:S7773 - Prefer `Number.parseFloat` over `parseFloat`.",
+        "resolvedAt": "2026-12-19T10:12:19.229Z"
+      },
+      {
+        "key": "AaKNtnLSCHlC6LN3ryiS",
+        "status": "fixed",
+        "runId": "nightshift-20261219T101200Z",
+        "prUrl": "https://github.com/Aditya12D/nightshift-demo-target/pull/7",
+        "branch": "nightshift/fix-AaKNtnLSCHlC6LN3ryiS",
+        "title": "fix(sonar): javascript:S7737 - Do not use an object literal as default for parameter `opti…",
+        "resolvedAt": "2026-12-19T10:12:42.320Z"
+      },
+      {
+        "key": "AaKNtnLSCHlC6LN3ryiQ",
+        "status": "fixed",
+        "runId": "nightshift-20261219T101200Z",
+        "prUrl": "https://github.com/Aditya12D/nightshift-demo-target/pull/8",
+        "branch": "nightshift/fix-AaKNtnLSCHlC6LN3ryiQ",
+        "title": "fix(sonar): javascript:S7767 - Use `Math.trunc` instead of `~~`.",
+        "resolvedAt": "2026-12-19T10:14:06.684Z"
+      },
+      {
+        "key": "AaKNtnLSCHlC6LN3ryiR",
+        "status": "fixed",
+        "runId": "nightshift-20261219T101200Z",
+        "prUrl": "https://github.com/Aditya12D/nightshift-demo-target/pull/9",
+        "branch": "nightshift/fix-AaKNtnLSCHlC6LN3ryiR",
+        "title": "fix(sonar): javascript:S7767 - Use `Math.trunc` instead of `| 0`.",
+        "resolvedAt": "2026-12-19T10:14:25.654Z"
+      },
+      {
+        "key": "AaKNtnLSCHlC6LN3ryiT",
+        "status": "fixed",
+        "runId": "nightshift-20261219T101200Z",
+        "prUrl": "https://github.com/Aditya12D/nightshift-demo-target/pull/10",
+        "branch": "nightshift/fix-AaKNtnLSCHlC6LN3ryiT",
+        "title": "fix(sonar): javascript:S6671 - Expected the Promise rejection reason to be an Error.",
+        "resolvedAt": "2026-12-19T10:14:53.485Z"
+      },
+      {
+        "key": "AaKNtnLSCHlC6LN3ryiN",
+        "status": "fixed",
+        "runId": "nightshift-20261219T101200Z",
+        "prUrl": "https://github.com/Aditya12D/nightshift-demo-target/pull/11",
+        "branch": "nightshift/fix-AaKNtnLSCHlC6LN3ryiN",
+        "title": "fix(sonar): javascript:S6861 - Exporting mutable 'let' binding, use 'const' instead.",
+        "resolvedAt": "2026-12-19T10:16:15.984Z"
+      }
+    ],
+    "needsHuman": []
+  },
+  "shift": {
+    "startedAt": "2026-12-19T10:12:00.950Z",
+    "endedAt": "2026-12-19T16:12:27.405Z",
+    "durationMs": 21626455,
+    "durationHours": 6.01,
+    "sonarqubePolls": 352,
+    "tirionInvocations": 6,
+    "omegaCheckpoints": 42,
+    "resumeEvents": 0,
+    "endGateStatus": "OK"
+  },
+  "evidence": {
+    "log": "runs/nightshift-20261219T101200Z.log",
+    "jsonl": "runs/nightshift-20261219T101200Z.jsonl",
+    "report": "runs/nightshift-20261219T101200Z-morning-report.md",
+    "summary": "runs/nightshift-20261219T101200Z-summary.json",
+    "pullThePlugProof": "runs/CRASH-RESUME-PROOF.md",
+    "demoVideo": "docs/night-shift-demo.mp4",
+    "prs": [
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/5",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/6",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/7",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/8",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/9",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/10",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/11"
+    ]
+  },
+  "activeJob": null,
+  "stats": {
+    "runs": 2,
+    "fixed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "needsHuman": 0
+  }
+}
