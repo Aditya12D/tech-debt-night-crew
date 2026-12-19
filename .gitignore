@@ -19,3 +19,7 @@ Thumbs.db
 
 # keep run logs (evidence) but ignore nothing inside by default
 # runs/ is intentionally tracked
+
+# python
+__pycache__/
+*.pyc

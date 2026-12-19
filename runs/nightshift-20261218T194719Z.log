@@ -1,0 +1,455 @@
+[2026-12-18T19:47:19.703Z] [INFO] [system] Night Shift starting {"runId":"nightshift-20261218T194719Z","dryRun":false,"targetRepoPath":"C:\\Users\\Aditya Dev Sharma\\Desktop\\nightshift-demo-target","sonarProject":"Aditya12D_nightshift-demo-target","runHours":6,"maxIssuesPerRun":10}
+[2026-12-18T19:47:19.707Z] [INFO] [system] Tip: to simulate pull-the-plug, kill this process mid-job and run the same command again. {}
+[2026-12-18T19:47:19.711Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T19:47:20.501Z] [INFO] [scout] SonarQube issues fetched {"count":2,"total":2}
+[2026-12-18T19:47:20.534Z] [INFO] [scout] Selected next issue {"issue":{"key":"AaKKsGk7BRiSDAfx8-Kc","rule":"javascript:S8786","severity":"MAJOR","type":"CODE_SMELL","filePath":"src/format.js","line":12,"message":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."},"safeReason":"safe"}
+[2026-12-18T19:47:20.560Z] [INFO] [omega] Starting Omega workflow for issue {"issueKey":"AaKKsGk7BRiSDAfx8-Kc","branch":"nightshift/fix-AaKKsGk7BRiSDAfx8-Kc"}
+[2026-12-18T19:47:20.591Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":0,"next":["prepare_branch"],"completed":["input"]}
+[2026-12-18T19:47:20.601Z] [INFO] [scout] Preparing branch {"issueKey":"AaKKsGk7BRiSDAfx8-Kc","branch":"nightshift/fix-AaKKsGk7BRiSDAfx8-Kc","baseBranch":"main","dryRun":false}
+[2026-12-18T19:47:22.756Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":1,"next":["apply_fix"],"completed":["input","prepare_branch"]}
+[2026-12-18T19:47:22.760Z] [INFO] [fixer] Applying fix via Tirion {"issue":"AaKKsGk7BRiSDAfx8-Kc","rule":"javascript:S8786","file":"src/format.js","line":12}
+[2026-12-18T19:47:22.768Z] [INFO] [fixer] Invoking Tirion headlessly {"cmd":"tirion --prompt @\"C:\\Users\\Aditya Dev Sharma\\Desktop\\nightshift-demo-target\\.nightshift\\prompt-AaKKsGk7BRiSDAfx8-Kc.txt\"","issue":"AaKKsGk7BRiSDAfx8-Kc","file":"src/format.js","line":12,"promptFile":"C:\\Users\\Aditya Dev Sharma\\Desktop\\nightshift-demo-target\\.nightshift\\prompt-AaKKsGk7BRiSDAfx8-Kc.txt"}
+[2026-12-18T19:49:09.089Z] [INFO] [fixer] Tirion finished {"ok":true,"code":0,"signal":null,"durationMs":106318,"killedByTimeout":false,"stdoutTail":"I have successfully resolved the SonarQube issue (`javascript:S8786`) in `src/format.js` by simplifying the regular expressions in `parseDuration` and `parseWeight` to avoid super-linear backtracking, verified the test suite, and committed the changes.\n\nI have successfully resolved the SonarQube issue (`javascript:S8786`) by simplifying the regular expressions in `parseDuration` and `parseWeight` within...
+[2026-12-18T19:49:09.103Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":2,"next":["verify_fix"],"completed":["input","prepare_branch","apply_fix"]}
+[2026-12-18T19:49:09.109Z] [INFO] [verifier] Verifying fix {"issue":"AaKKsGk7BRiSDAfx8-Kc","dryRun":false}
+[2026-12-18T19:49:11.690Z] [WARN] [verifier] SonarQube issue still OPEN (scan may be pending); local checks passed {"issue":"AaKKsGk7BRiSDAfx8-Kc","status":"OPEN","qualityGate":"ERROR"}
+[2026-12-18T19:49:11.704Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":3,"next":["publish_pr"],"completed":["input","prepare_branch","apply_fix","verify_fix"]}
+[2026-12-18T19:49:11.709Z] [INFO] [publisher] Publishing result {"issue":"AaKKsGk7BRiSDAfx8-Kc","dryRun":false}
+[2026-12-18T19:49:12.534Z] [INFO] [publisher] No new changes to commit, but branch already has commits; publishing existing fix {"issue":"AaKKsGk7BRiSDAfx8-Kc","branch":"nightshift/fix-AaKKsGk7BRiSDAfx8-Kc","ahead":1,"baseRef":"origin/main"}
+[2026-12-18T19:49:18.598Z] [INFO] [publisher] PR ready {"prUrl":"https://github.com/Aditya12D/nightshift-demo-target/pull/3","issue":"AaKKsGk7BRiSDAfx8-Kc"}
+[2026-12-18T19:49:18.640Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":4,"next":["final"],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr"]}
+[2026-12-18T19:49:18.650Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":5,"next":[],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr","final"]}
+[2026-12-18T19:49:18.659Z] [EVENT] [omega] checkpoint saved {"phase":"finished","superstep":5,"next":[],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr","final"]}
+[2026-12-18T19:49:18.662Z] [INFO] [omega] Workflow finished {"issueKey":"AaKKsGk7BRiSDAfx8-Kc","status":"succeeded"}
+[2026-12-18T19:49:20.685Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T19:49:21.330Z] [INFO] [scout] SonarQube issues fetched {"count":2,"total":2}
+[2026-12-18T19:49:21.333Z] [INFO] [scout] Selected next issue {"issue":{"key":"AaKKsGk7BRiSDAfx8-Kd","rule":"javascript:S8786","severity":"MAJOR","type":"CODE_SMELL","filePath":"src/format.js","line":17,"message":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."},"safeReason":"safe"}
+[2026-12-18T19:49:21.342Z] [INFO] [omega] Starting Omega workflow for issue {"issueKey":"AaKKsGk7BRiSDAfx8-Kd","branch":"nightshift/fix-AaKKsGk7BRiSDAfx8-Kd"}
+[2026-12-18T19:49:21.352Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":0,"next":["prepare_branch"],"completed":["input"]}
+[2026-12-18T19:49:21.355Z] [INFO] [scout] Preparing branch {"issueKey":"AaKKsGk7BRiSDAfx8-Kd","branch":"nightshift/fix-AaKKsGk7BRiSDAfx8-Kd","baseBranch":"main","dryRun":false}
+[2026-12-18T19:49:23.320Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":1,"next":["apply_fix"],"completed":["input","prepare_branch"]}
+[2026-12-18T19:49:23.323Z] [INFO] [fixer] Applying fix via Tirion {"issue":"AaKKsGk7BRiSDAfx8-Kd","rule":"javascript:S8786","file":"src/format.js","line":17}
+[2026-12-18T19:49:23.329Z] [INFO] [fixer] Invoking Tirion headlessly {"cmd":"tirion --prompt @\"C:\\Users\\Aditya Dev Sharma\\Desktop\\nightshift-demo-target\\.nightshift\\prompt-AaKKsGk7BRiSDAfx8-Kd.txt\"","issue":"AaKKsGk7BRiSDAfx8-Kd","file":"src/format.js","line":17,"promptFile":"C:\\Users\\Aditya Dev Sharma\\Desktop\\nightshift-demo-target\\.nightshift\\prompt-AaKKsGk7BRiSDAfx8-Kd.txt"}
+[2026-12-18T19:50:58.828Z] [INFO] [fixer] Tirion finished {"ok":true,"code":0,"signal":null,"durationMs":95497,"killedByTimeout":false,"stdoutTail":"I have successfully resolved the SonarQube issue (`javascript:S8786`) in `src/format.js` by simplifying the regular expression in `parseWeight` to remove the unnecessary capture group (`\\d+min` instead of `/(\\d+)min/`), eliminating potential super-linear backtracking performance concerns. Tests run and pass successfully.\n\nI have verified the fix by successfully running the test suite (`node --test`), w...
+[2026-12-18T19:50:58.842Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":2,"next":["verify_fix"],"completed":["input","prepare_branch","apply_fix"]}
+[2026-12-18T19:50:58.848Z] [INFO] [verifier] Verifying fix {"issue":"AaKKsGk7BRiSDAfx8-Kd","dryRun":false}
+[2026-12-18T19:51:01.619Z] [WARN] [verifier] SonarQube issue still OPEN (scan may be pending); local checks passed {"issue":"AaKKsGk7BRiSDAfx8-Kd","status":"OPEN","qualityGate":"ERROR"}
+[2026-12-18T19:51:01.631Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":3,"next":["publish_pr"],"completed":["input","prepare_branch","apply_fix","verify_fix"]}
+[2026-12-18T19:51:01.635Z] [INFO] [publisher] Publishing result {"issue":"AaKKsGk7BRiSDAfx8-Kd","dryRun":false}
+[2026-12-18T19:51:08.326Z] [INFO] [publisher] PR ready {"prUrl":"https://github.com/Aditya12D/nightshift-demo-target/pull/4","issue":"AaKKsGk7BRiSDAfx8-Kd"}
+[2026-12-18T19:51:08.338Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":4,"next":["final"],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr"]}
+[2026-12-18T19:51:08.368Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":5,"next":[],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr","final"]}
+[2026-12-18T19:51:08.376Z] [EVENT] [omega] checkpoint saved {"phase":"finished","superstep":5,"next":[],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr","final"]}
+[2026-12-18T19:51:08.378Z] [INFO] [omega] Workflow finished {"issueKey":"AaKKsGk7BRiSDAfx8-Kd","status":"succeeded"}
+[2026-12-18T19:51:10.390Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T19:51:11.338Z] [INFO] [scout] SonarQube issues fetched {"count":2,"total":2}
+[2026-12-18T19:51:11.619Z] [INFO] [scout] Quality gate status {"status":"ERROR"}
+[2026-12-18T19:51:11.621Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":21368088}
+[2026-12-18T19:52:11.632Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T19:52:12.650Z] [INFO] [scout] SonarQube issues fetched {"count":2,"total":2}
+[2026-12-18T19:52:12.884Z] [INFO] [scout] Quality gate status {"status":"ERROR"}
+[2026-12-18T19:52:12.886Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":21306823}
+[2026-12-18T19:53:12.891Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T19:53:13.609Z] [INFO] [scout] SonarQube issues fetched {"count":2,"total":2}
+[2026-12-18T19:53:13.852Z] [INFO] [scout] Quality gate status {"status":"ERROR"}
+[2026-12-18T19:53:13.853Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":21245856}
+[2026-12-18T19:54:13.870Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T19:54:14.607Z] [INFO] [scout] SonarQube issues fetched {"count":2,"total":2}
+[2026-12-18T19:54:14.894Z] [INFO] [scout] Quality gate status {"status":"ERROR"}
+[2026-12-18T19:54:14.896Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":21184813}
+[2026-12-18T19:55:14.902Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T19:55:15.795Z] [INFO] [scout] SonarQube issues fetched {"count":2,"total":2}
+[2026-12-18T19:55:16.097Z] [INFO] [scout] Quality gate status {"status":"ERROR"}
+[2026-12-18T19:55:16.099Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":21123610}
+[2026-12-18T19:56:16.113Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T19:56:16.948Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T19:56:17.219Z] [INFO] [scout] Quality gate status {"status":"ERROR"}
+[2026-12-18T19:56:17.221Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":21062488}
+[2026-12-18T19:57:17.229Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T19:57:17.845Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T19:57:18.134Z] [INFO] [scout] Quality gate status {"status":"ERROR"}
+[2026-12-18T19:57:18.137Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":21001572}
+[2026-12-18T19:58:18.151Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T19:58:18.854Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T19:58:19.152Z] [INFO] [scout] Quality gate status {"status":"ERROR"}
+[2026-12-18T19:58:19.154Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":20940555}
+[2026-12-18T19:59:19.172Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T19:59:19.877Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T19:59:20.174Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T19:59:20.176Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":20879533}
+[2026-12-18T20:00:20.194Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:00:20.729Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:00:21.142Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:00:21.144Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":20818565}
+[2026-12-18T20:01:21.150Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:01:22.217Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:01:22.515Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:01:22.517Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":20757192}
+[2026-12-18T20:02:22.528Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:02:23.246Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:02:23.542Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:02:23.544Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":20696165}
+[2026-12-18T20:03:23.551Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:03:24.055Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:03:24.302Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:03:24.304Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":20635405}
+[2026-12-18T20:04:24.318Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:04:25.223Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:04:25.521Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:04:25.524Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":20574185}
+[2026-12-18T20:05:25.538Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:05:26.406Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:05:26.723Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:05:26.725Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":20512984}
+[2026-12-18T20:06:26.731Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:06:27.440Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:06:27.734Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:06:27.736Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":20451973}
+[2026-12-18T20:07:27.746Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:07:28.361Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:07:28.645Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:07:28.647Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":20391062}
+[2026-12-18T20:08:28.652Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:08:30.214Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:08:30.710Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:08:30.712Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":20328997}
+[2026-12-18T20:09:30.719Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:09:31.374Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:09:32.575Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:09:32.577Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":20267132}
+[2026-12-18T20:10:32.588Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:10:34.533Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:10:35.034Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:10:35.036Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":20204673}
+[2026-12-18T20:11:35.046Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:11:36.512Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:11:36.910Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:11:36.912Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":20142797}
+[2026-12-18T20:12:36.915Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:12:37.891Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:12:38.403Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:12:38.405Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":20081304}
+[2026-12-18T20:13:38.417Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:13:39.982Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:13:40.219Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:13:40.221Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":20019488}
+[2026-12-18T20:14:40.236Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:14:41.172Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:14:41.443Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:14:41.445Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":19958264}
+[2026-12-18T20:15:41.460Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:15:42.530Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:15:43.119Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:15:43.121Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":19896588}
+[2026-12-18T20:16:43.129Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:16:44.039Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:16:44.259Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:16:44.261Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":19835448}
+[2026-12-18T20:17:44.275Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:17:44.872Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:17:46.084Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:17:46.086Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":19773623}
+[2026-12-18T20:18:46.095Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:18:47.005Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:18:47.518Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:18:47.520Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":19712189}
+[2026-12-18T20:19:47.528Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:19:48.110Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:19:48.440Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:19:48.442Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":19651267}
+[2026-12-18T20:20:48.442Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:20:49.874Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:20:50.184Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:20:50.186Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":19589523}
+[2026-12-18T20:21:50.188Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:21:51.309Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:21:51.820Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:21:51.821Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":19527888}
+[2026-12-18T20:22:51.834Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:22:52.961Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:22:53.252Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:22:53.254Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":19466455}
+[2026-12-18T20:23:53.256Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:23:55.202Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:23:55.508Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:23:55.510Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":19404199}
+[2026-12-18T20:24:55.512Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:24:56.634Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:24:57.144Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:24:57.146Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":19342563}
+[2026-12-18T20:25:57.152Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:25:58.426Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:25:58.992Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:25:58.993Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":19280716}
+[2026-12-18T20:26:59.000Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:27:00.068Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:27:00.357Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:27:00.359Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":19219350}
+[2026-12-18T20:28:00.366Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:28:00.824Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:28:01.450Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:28:01.452Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":19158257}
+[2026-12-18T20:29:01.454Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:29:02.073Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:29:02.886Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:29:02.888Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":19096821}
+[2026-12-18T20:30:02.895Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:30:03.808Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:30:05.367Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:30:05.369Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":19034340}
+[2026-12-18T20:31:05.380Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:31:07.315Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:31:07.645Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:31:07.647Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":18972062}
+[2026-12-18T20:32:07.663Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:32:08.697Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:32:09.763Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:32:09.766Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":18909944}
+[2026-12-18T20:33:09.775Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:33:10.921Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:33:11.707Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:33:11.709Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":18848000}
+[2026-12-18T20:34:11.715Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:34:12.672Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:34:13.135Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:34:13.137Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":18786572}
+[2026-12-18T20:36:43.742Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:36:43.772Z] [ERROR] [scout] Failed to fetch SonarQube issues {"error":"fetch failed"}
+[2026-12-18T20:36:43.773Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":18635936}
+[2026-12-18T20:37:43.794Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:37:44.906Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:37:45.141Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:37:45.143Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":18574566}
+[2026-12-18T20:38:45.159Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:38:46.069Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:38:46.478Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:38:46.480Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":18513229}
+[2026-12-18T20:39:46.492Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:39:47.090Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:39:47.891Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:39:47.893Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":18451816}
+[2026-12-18T20:40:47.915Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:40:48.771Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:40:49.059Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:40:49.061Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":18390648}
+[2026-12-18T20:41:49.075Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:41:50.283Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:41:51.377Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:41:51.379Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":18328330}
+[2026-12-18T20:42:51.388Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:42:52.297Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:42:52.806Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:42:52.808Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":18266901}
+[2026-12-18T20:43:52.815Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:43:54.246Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:43:55.806Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:43:55.809Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":18203900}
+[2026-12-18T20:44:55.824Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:44:57.222Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:44:57.492Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:44:57.495Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":18142214}
+[2026-12-18T20:45:57.510Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:45:58.678Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:45:58.991Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:45:58.993Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":18080716}
+[2026-12-18T20:46:59.001Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:47:00.624Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:47:01.125Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:47:01.126Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":18018583}
+[2026-12-18T20:48:01.130Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:48:02.489Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:48:03.070Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:48:03.073Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":17956636}
+[2026-12-18T20:49:03.082Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:49:04.006Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:49:04.518Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:49:04.520Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":17895189}
+[2026-12-18T20:50:04.524Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:50:05.969Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:50:06.284Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:50:06.286Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":17833423}
+[2026-12-18T20:51:06.292Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:51:07.317Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:51:07.913Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:51:07.915Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":17771794}
+[2026-12-18T20:52:07.926Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:52:08.527Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:52:08.859Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:52:08.861Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":17710848}
+[2026-12-18T20:53:08.866Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:53:09.440Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:53:11.332Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:53:11.334Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":17648375}
+[2026-12-18T20:54:11.343Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:54:12.739Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:54:13.254Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:54:13.256Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":17586453}
+[2026-12-18T20:55:13.266Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:55:14.000Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:55:14.400Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:55:14.402Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":17525307}
+[2026-12-18T20:56:14.417Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:56:15.047Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:56:15.575Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:56:15.577Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":17464132}
+[2026-12-18T20:57:15.593Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:57:16.479Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:57:16.834Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:57:16.836Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":17402873}
+[2026-12-18T20:58:16.841Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:58:17.431Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:58:17.800Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:58:17.802Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":17341907}
+[2026-12-18T20:59:17.810Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T20:59:19.904Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T20:59:20.887Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T20:59:20.889Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":17278820}
+[2026-12-18T21:00:20.902Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:00:22.914Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:00:23.425Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:00:23.427Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":17216282}
+[2026-12-18T21:01:23.445Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:01:29.560Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:01:29.986Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:01:29.989Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":17149720}
+[2026-12-18T21:02:29.993Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:02:30.937Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:02:31.438Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:02:31.440Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":17088269}
+[2026-12-18T21:03:31.458Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:03:32.867Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:03:33.378Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:03:33.381Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":17026328}
+[2026-12-18T21:04:33.391Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:04:34.539Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:04:34.841Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:04:34.843Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":16964866}
+[2026-12-18T21:05:34.855Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:05:36.258Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:05:36.822Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:05:36.824Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":16902885}
+[2026-12-18T21:06:36.827Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:06:37.698Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:06:38.209Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:06:38.211Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":16841498}
+[2026-12-18T21:07:38.223Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:07:39.200Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:07:39.592Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:07:39.594Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":16780115}
+[2026-12-18T21:08:39.597Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:08:41.012Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:08:41.601Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:08:41.604Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":16718105}
+[2026-12-18T21:09:41.617Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:09:42.252Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:09:43.050Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:09:43.052Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":16656657}
+[2026-12-18T21:10:43.069Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:10:44.480Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:10:45.170Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:10:45.172Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":16594537}
+[2026-12-18T21:11:45.186Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:11:46.675Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:11:46.962Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:11:46.964Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":16532745}
+[2026-12-18T21:12:46.977Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:12:47.607Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:12:48.390Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:12:48.392Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":16471317}
+[2026-12-18T21:13:48.408Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:13:48.975Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:13:49.453Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:13:49.455Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":16410254}
+[2026-12-18T21:14:49.461Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:14:50.239Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:14:50.753Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:14:50.755Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":16348954}
+[2026-12-18T21:15:50.759Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:15:52.202Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:15:52.705Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:15:52.706Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":16287003}
+[2026-12-18T21:16:52.720Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:16:54.083Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:16:54.401Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:16:54.404Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":16225305}
+[2026-12-18T21:17:54.409Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:17:55.636Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:17:56.153Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:17:56.155Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":16163554}
+[2026-12-18T21:18:56.169Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:18:58.058Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:18:58.559Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:18:58.562Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":16101147}
+[2026-12-18T21:19:58.569Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:19:59.503Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:20:00.509Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:20:00.510Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":16039199}
+[2026-12-18T21:21:00.521Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:21:02.806Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:21:03.513Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:21:03.515Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":15976194}
+[2026-12-18T21:22:03.519Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:22:04.382Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:22:04.980Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:22:04.982Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":15914727}
+[2026-12-18T21:23:04.989Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:23:05.852Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:23:07.013Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:23:07.015Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":15852694}
+[2026-12-18T21:24:07.020Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:24:08.498Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:24:09.870Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:24:09.873Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":15789836}
+[2026-12-18T21:25:09.886Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:25:11.024Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:25:11.298Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:25:11.300Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":15728409}
+[2026-12-18T21:26:11.312Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:26:12.432Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:26:12.737Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:26:12.739Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":15666970}
+[2026-12-18T21:27:12.755Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:27:13.886Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:27:14.174Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:27:14.176Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":15605533}
+[2026-12-18T21:28:14.190Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:28:16.123Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:28:16.444Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:28:16.446Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":15543264}
+[2026-12-18T21:29:16.454Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:29:17.564Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:29:18.074Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:29:18.076Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":15481633}
+[2026-12-18T21:30:18.089Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:30:19.177Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:30:19.468Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:30:19.471Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":15420238}
+[2026-12-18T21:31:19.486Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:31:20.447Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:31:20.768Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:31:20.770Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":15358939}
+[2026-12-18T21:32:20.775Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:32:21.451Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:32:21.884Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:32:21.886Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":15297823}
+[2026-12-18T21:33:21.890Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:33:22.531Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:33:23.324Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:33:23.327Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":15236382}
+[2026-12-18T21:34:23.330Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:34:23.955Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:34:24.258Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:34:24.260Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":15175449}
+[2026-12-18T21:35:24.275Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:35:25.701Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:35:26.201Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:35:26.203Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":15113506}
+[2026-12-18T21:36:26.207Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:36:27.129Z] [INFO] [scout] SonarQube issues fetched {"count":0,"total":0}
+[2026-12-18T21:36:27.642Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-18T21:36:27.644Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":15052065}
+[2026-12-18T21:40:23.462Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-18T21:40:23.475Z] [ERROR] [scout] Failed to fetch SonarQube issues {"error":"fetch failed"}
+[2026-12-18T21:40:23.477Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":14816232}
+[2026-12-19T04:15:37.668Z] [INFO] [system] Night Shift finished (time/limit reached) {"runId":"nightshift-20261218T194719Z","attempted":2,"deadlineReached":true}
+[2026-12-19T04:15:37.786Z] [INFO] [reporter] Morning report written {"outPath":"C:\\Users\\Aditya Dev Sharma\\Desktop\\hack\\runs\\nightshift-20261218T194719Z-morning-report.md","jsonPath":"C:\\Users\\Aditya Dev Sharma\\Desktop\\hack\\runs\\nightshift-20261218T194719Z-summary.json"}
