@@ -22,6 +22,15 @@ The run is **crash-safe**: Omega workflow checkpoints + local state are persiste
 - **6+ hour unattended run**: `RUN_HOURS=6` (default) keeps the crew polling and logging.
 - **Pull-the-plug**: kill the process mid-run, start again with the same command — it resumes the active job from the saved checkpoint.
 
+## AI tools used
+
+The hackathon rules ask for every AI tool to be listed. Tirion is the main one.
+
+| Tool | Role |
+|---|---|
+| **Tirion** (main tool) | Writes every code fix the crew ships. Invoked headlessly once per SonarQube issue (`src/tirion.mjs`), on Google Gemini `gemini-3.5-flash-lite` (free tier). |
+| **Claude Code** (Anthropic) | Used during development, not by the running crew: code review of the crew, the reliability fixes in commit `fdc2b46` (fixer gate, leftover stash, child-process handling, shift resume, dry-run state), the offline smoke test, macOS setup for the 6-hour run, seeding the demo target's SonarQube issues ([`0b946fc`](https://github.com/Aditya12D/nightshift-demo-target/commit/0b946fc)), and the demo script. |
+
 ## Project structure
 
 ```text
@@ -37,6 +46,8 @@ The run is **crash-safe**: Omega workflow checkpoints + local state are persiste
 │   ├── report.mjs     # morning report generator
 │   ├── log.mjs        # timestamped JSONL + human logs
 │   └── config.mjs     # env/config
+├── test/              # offline real-path smoke test (fake Tirion, local git remote)
+├── docs/              # demo script, feedback + social post drafts
 ├── runs/              # run logs + morning reports (evidence)
 ├── .state/            # local durable state + Omega checkpoints (runtime)
 ├── .env.example
@@ -112,6 +123,21 @@ npm run dry-run
 npm run resume
 ```
 
+Checks:
+
+```bash
+npm test            # syntax check of every source file (runs in CI)
+npm run test:smoke  # offline test of the real fix path: fake Tirion + local git remote, no tokens
+```
+
+For the 6-hour unattended run on macOS, keep the Mac plugged in with the lid open and stop it sleeping:
+
+```bash
+caffeinate -dimsu npm run nightshift
+```
+
+If the process dies mid-shift, run the same command again: it rejoins the same shift (same run id, deadline and log) and resumes any interrupted job from its Omega checkpoint.
+
 The crew will:
 - write timestamped logs to `runs/<runId>.jsonl` and `runs/<runId>.log`
 - persist state to `.state/state.json` and Omega checkpoints to `.state/omega-checkpoint.json`
@@ -147,10 +173,12 @@ node src/index.mjs run --dry-run
 - Demo target repo: https://github.com/Aditya12D/nightshift-demo-target
 - SonarCloud (submission): https://sonarcloud.io/project/overview?id=Aditya12D_tech-debt-night-crew
 - SonarCloud (target): https://sonarcloud.io/project/overview?id=Aditya12D_nightshift-demo-target
-- Real fix PRs: [#1](https://github.com/Aditya12D/nightshift-demo-target/pull/1) (full SHA pin), [#2](https://github.com/Aditya12D/nightshift-demo-target/pull/2) (anchored regex). PR #3 was merged, and PR #4 was closed after human review found the bot's unanchored regex did not actually clear `javascript:S8786`; the correct anchored fix went to `main` directly. This honest failure/review path is part of the demo.
-- Pull-the-plug proof: `runs/CRASH-RESUME-PROOF.md` (deterministic `SIMULATE_CRASH_AT=VERIFYING` kill + resume from saved Omega superstep).
-- Unattended 6+ hour run log: **PENDING** (needs a clean 6-hour run on a machine that will not sleep/hibernate). After it completes, keep `runs/<runId>.log`, `.jsonl`, `-morning-report.md`, `-summary.json`.
-- Demo video: generate locally with `python tools/make_demo_video.py runs/<six-hour-runId>.log` (draft is local-only; not committed). Regenerate with the completed 6-hour log before final submission.
+- Real fix PRs opened by the crew (none merged by the bot):
+  - **19 Dec, macOS:** [#5](https://github.com/Aditya12D/nightshift-demo-target/pull/5) from a one-issue test run (`runs/nightshift-20261219T100503Z.*`), then [#6](https://github.com/Aditya12D/nightshift-demo-target/pull/6), [#7](https://github.com/Aditya12D/nightshift-demo-target/pull/7), [#8](https://github.com/Aditya12D/nightshift-demo-target/pull/8), [#9](https://github.com/Aditya12D/nightshift-demo-target/pull/9), [#10](https://github.com/Aditya12D/nightshift-demo-target/pull/10) and [#11](https://github.com/Aditya12D/nightshift-demo-target/pull/11) from the 6-hour run: one per issue seeded in `src/orders.js` (target commit [`0b946fc`](https://github.com/Aditya12D/nightshift-demo-target/commit/0b946fc)). Every one passed the target's tests and its own SonarCloud PR check.
+  - **Earlier runs:** [#1](https://github.com/Aditya12D/nightshift-demo-target/pull/1) (full SHA pin), [#2](https://github.com/Aditya12D/nightshift-demo-target/pull/2) (anchored regex). PR #3 was merged, and PR #4 was closed after human review found the bot's unanchored regex did not actually clear `javascript:S8786`; the correct anchored fix went to `main` directly. This honest failure/review path is part of the demo.
+- Unattended 6+ hour run: `runs/nightshift-20261219T101200Z.log` (with `.jsonl`, `-morning-report.md`, `-summary.json`). **In progress:** started 2026-12-19T10:12:00Z on a MacBook (AC power, `caffeinate`), ends about 16:12Z. It fixed all six open issues in its first four minutes, then kept polling SonarQube every minute.
+- Pull-the-plug proof: `runs/CRASH-RESUME-PROOF.md` (deterministic `SIMULATE_CRASH_AT=VERIFYING` kill + resume from saved Omega superstep). A real kill (terminal closed while Tirion is working, then restarted) is planned for the demo video.
+- Demo video: script and recording checklist in [`docs/DEMO-SCRIPT.md`](docs/DEMO-SCRIPT.md). Video link: added at submission.
 - Morning report + summary JSON: `runs/<runId>-morning-report.md` and `runs/<runId>-summary.json` (generated at the end of each run).
 - Feedback form drafts: `docs/feedback-drafts.md`. The official form is linked from the logged-in WeMakeDevs submission page; no public URL is published on the hackathon site.
 - Social post drafts (with exact sponsor handles): `docs/social-posts.md`.
@@ -173,34 +201,30 @@ node src/index.mjs report --run <runId>
 
 ## Safety / trust model
 
-- **Safe-only filter**: skips risky/security-hotspot issues and large refactors by default (`src/sonar.mjs`).
+- **Small issues only**: an allowlist of simple rules plus any code smell SonarQube estimates at 30 minutes or less; blocker security issues are skipped (`src/sonar.mjs`).
+- **Tests gate every fix**: if Tirion fails or the tests fail, nothing is published and the issue is marked needs-human. A hung Tirion is stopped after `TIRION_TIMEOUT_MINUTES`; changes it left still have to pass the tests.
+- **No cross-contamination**: edits left behind by a failed issue are stashed (never deleted) before the next branch is created.
 - **No auto-merge**: opens a PR/branch only after verification; never pushes broken code to `main`.
 - **Idempotent resume**: deterministic branch names per issue; state/checkpoints prevent redoing completed steps.
 - **No secrets committed**: use `.env` locally (ignored). See `.env.example`.
 
-## Demo video script (<= 3 min)
+## Demo video (<= 3 min)
 
-Generate the video locally from real run logs (requires `Pillow` and `imageio-ffmpeg`; the mp4 is not committed):
+The scene-by-scene script, voiceover and recording checklist are in [`docs/DEMO-SCRIPT.md`](docs/DEMO-SCRIPT.md).
+
+A slide-style fallback can be rendered from a run log (requires `Pillow` and `imageio-ffmpeg`; the mp4 is not committed):
 
 ```bash
 python tools/make_demo_video.py runs/<six-hour-runId>.log
 ```
-
-It renders 1280x720 H.264 at 30 fps and stays under 3 minutes. Re-run it after
-the 6+ hour log completes so the endurance slide shows the full wall-clock span.
-
-1. **0:00–0:25** — SonarCloud issue + Quality Gate on `main`.
-2. **0:25–1:10** — Start the crew; show the log selecting the issue and invoking Tirion.
-3. **1:10–1:30** — Show Tirion's patch/commit and local tests passing.
-4. **1:30–2:10** — Pull the plug: trigger/kill mid-step, restart, show `resuming from saved checkpoint`.
-5. **2:10–2:45** — Show the opened PR (never merged by the bot) and the morning report.
-6. **2:45–3:00** — Show the green Quality Gate and the run log timestamps.
 
 ## Notes / limitations
 
 - SonarQube issue resolution is authoritative after a scan runs for the branch/PR; the verifier does a best-effort live issue status check.
 - Local tests are run only if the target repo has a `package.json` with a `test` script.
 - The crew defaults to opening PRs for review rather than merging automatically.
+- An issue on `main` stays OPEN in SonarQube until its PR merges, so the verifier records the live Sonar status as a warning: the local tests are the publish gate, and SonarCloud scans every PR.
+- The SonarCloud organization uses the **Sonar way core** profile, where unused-variable rules such as S1481 are not active. The demo target is seeded with rules that are active there (S6861, S7773, S7767, S7737, S6671).
 - For `javascript:S8786`, removing a capture group is not enough; the regex must be anchored. Tirion's prompt now includes that rule-specific guidance (commit `1c669f3`). An earlier PR demonstrating the miss was closed rather than merged.
 - Both SonarCloud projects have no coverage harness by design, so `sonar.coverage.exclusions` is set explicitly instead of faking coverage data.
 

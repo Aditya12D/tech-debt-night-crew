@@ -1,0 +1,58 @@
+{
+  "runId": "nightshift-20261219T100503Z",
+  "generatedAt": "2026-12-19T10:05:39.510Z",
+  "target": {
+    "repo": "Aditya12D/nightshift-demo-target",
+    "branch": "main",
+    "sonarProject": "Aditya12D_nightshift-demo-target"
+  },
+  "totals": {
+    "fixed": 1,
+    "needsHuman": 0,
+    "failed": 0
+  },
+  "thisRun": {
+    "fixed": [
+      {
+        "key": "AaKNtnLSCHlC6LN3ryiO",
+        "status": "fixed",
+        "runId": "nightshift-20261219T100503Z",
+        "prUrl": "https://github.com/Aditya12D/nightshift-demo-target/pull/5",
+        "branch": "nightshift/fix-AaKNtnLSCHlC6LN3ryiO",
+        "title": "fix(sonar): javascript:S7773 - Prefer `Number.parseInt` over `parseInt`.",
+        "resolvedAt": "2026-12-19T10:05:37.497Z"
+      }
+    ],
+    "needsHuman": []
+  },
+  "shift": {
+    "startedAt": "2026-12-19T10:05:03.540Z",
+    "endedAt": "2026-12-19T10:05:39.506Z",
+    "durationMs": 35966,
+    "durationHours": 0.01,
+    "sonarqubePolls": 0,
+    "tirionInvocations": 1,
+    "omegaCheckpoints": 7,
+    "resumeEvents": 0,
+    "endGateStatus": null
+  },
+  "evidence": {
+    "log": "runs/nightshift-20261219T100503Z.log",
+    "jsonl": "runs/nightshift-20261219T100503Z.jsonl",
+    "report": "runs/nightshift-20261219T100503Z-morning-report.md",
+    "summary": "runs/nightshift-20261219T100503Z-summary.json",
+    "pullThePlugProof": "runs/CRASH-RESUME-PROOF.md",
+    "demoVideo": "docs/night-shift-demo.mp4",
+    "prs": [
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/5"
+    ]
+  },
+  "activeJob": null,
+  "stats": {
+    "runs": 1,
+    "fixed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "needsHuman": 0
+  }
+}
