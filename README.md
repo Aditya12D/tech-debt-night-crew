@@ -149,9 +149,9 @@ node src/index.mjs run --dry-run
 - SonarCloud (target): https://sonarcloud.io/project/overview?id=Aditya12D_nightshift-demo-target
 - Real fix PRs: [#1](https://github.com/Aditya12D/nightshift-demo-target/pull/1) (full SHA pin), [#2](https://github.com/Aditya12D/nightshift-demo-target/pull/2) (anchored regex). PR #3 was merged, and PR #4 was closed after human review found the bot's unanchored regex did not actually clear `javascript:S8786`; the correct anchored fix went to `main` directly. This honest failure/review path is part of the demo.
 - Pull-the-plug proof: `runs/CRASH-RESUME-PROOF.md` (deterministic `SIMULATE_CRASH_AT=VERIFYING` kill + resume from saved Omega superstep).
-- Unattended 6+ hour run log: `runs/nightshift-20261218T194719Z.log` (started `2026-12-18T19:47:19Z`; the crew keeps polling SonarQube every 60 s until the 6 h deadline).
-- Demo video: `docs/night-shift-demo.mp4` (generated from the real logs by `tools/make_demo_video.py`).
-- Morning report + summary JSON: `runs/<runId>-morning-report.md` and `runs/<runId>-summary.json`.
+- Unattended 6+ hour run log: **PENDING** (needs a clean 6-hour run on a machine that will not sleep/hibernate). After it completes, keep `runs/<runId>.log`, `.jsonl`, `-morning-report.md`, `-summary.json`.
+- Demo video: `docs/night-shift-demo.mp4` (draft generated from real fix/crash-resume logs by `tools/make_demo_video.py`; regenerate with the completed 6-hour log before final submission).
+- Morning report + summary JSON: `runs/<runId>-morning-report.md` and `runs/<runId>-summary.json` (generated at the end of each run).
 - Feedback form drafts: `docs/feedback-drafts.md`. The official form is linked from the logged-in WeMakeDevs submission page; no public URL is published on the hackathon site.
 - Social post drafts (with exact sponsor handles): `docs/social-posts.md`.
 - Run logs and morning reports are kept in `runs/`; durable state/checkpoints are in `.state/` (runtime-only, not committed).
