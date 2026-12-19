@@ -69,10 +69,16 @@ async function runCrew(config) {
   assertRunnableConfig(config);
 
   const state = loadState(config.paths.stateFile);
-  const runId = state.activeJob?.runId || makeRunId();
+  // A restart inside an unfinished shift keeps its run id and deadline, so the night
+  // stays one log and the shift is not silently stretched by every restart.
+  const shift = state.shift && state.shift.dryRun === config.run.dryRun && Date.parse(state.shift.deadline) > Date.now()
+    ? state.shift
+    : null;
+  const runId = shift?.runId || state.activeJob?.runId || makeRunId();
+  const deadline = shift ? Date.parse(shift.deadline) : Date.now() + config.run.hours * 60 * 60 * 1000;
   const logger = createLogger({ runId, runsDir: config.paths.runsDir });
-  const stateRef = { state: { ...state, lastRunId: runId } };
-  stateRef.state.stats.runs = (stateRef.state.stats.runs || 0) + (state.activeJob ? 0 : 1);
+  const stateRef = { state: { ...state, lastRunId: runId, shift: { runId, deadline: new Date(deadline).toISOString(), dryRun: config.run.dryRun } } };
+  stateRef.state.stats.runs = (stateRef.state.stats.runs || 0) + (shift || state.activeJob ? 0 : 1);
   saveState(config.paths.stateFile, stateRef.state);
 
   logger.info("system", "Night Shift starting", {
@@ -84,6 +90,7 @@ async function runCrew(config) {
     maxIssuesPerRun: config.run.maxIssuesPerRun,
   });
   logger.info("system", "Tip: to simulate pull-the-plug, kill this process mid-job and run the same command again.", {});
+  if (shift) logger.warn("system", "Resuming interrupted shift", { runId, deadline: shift.deadline });
 
   // Recovery: if there is an active job, resume it first.
   if (stateRef.state.activeJob) {
@@ -95,7 +102,6 @@ async function runCrew(config) {
     await processOneIssue({ config, logger, stateRef, runId, resume: true });
   }
 
-  const deadline = Date.now() + config.run.hours * 60 * 60 * 1000;
   let attempted = 0;
   const attemptedThisRun = new Set(Object.keys(stateRef.state.completed || {}));
 
@@ -135,6 +141,7 @@ async function runCrew(config) {
     attempted,
     deadlineReached: Date.now() >= deadline,
   });
+  saveState(config.paths.stateFile, { ...loadState(config.paths.stateFile), shift: null });
 
   const { outPath, jsonPath, md } = writeMorningReport({
     runsDir: config.paths.runsDir,
@@ -264,7 +271,7 @@ async function pickNextIssue({ config, logger, stateRef, attemptedThisRun = new 
   for (const raw of issues) {
     const issue = normalizeIssue(raw);
     issue.url = sonar.issueUrl(issue.key);
-    if (isDone(stateRef.state, issue.key)) continue;
+    if (isDone(stateRef.state, issue.key, { dryRun: config.run.dryRun })) continue;
     const safe = isSafeIssue(raw);
     if (!safe.safe) {
       logger.info("scout", "Skipping issue (not safe/eligible)", { issueKey: issue.key, rule: issue.rule, reason: safe.reason });

@@ -98,6 +98,7 @@ export function buildIssueWorkflow() {
       }),
       toolStep("verify_fix", "verify_fix", {
         arguments: {
+          patch: "{{nodes.apply_fix.content}}",
           issue: "{{input.issue}}",
           repoPath: "{{input.config.targetRepoPath}}",
           dryRun: "{{input.config.run.dryRun}}",
@@ -166,6 +167,12 @@ export function createCrew({ config, logger, stateRef }) {
       }
 
       await git.ensureRepo({ cwd: repoPath });
+      if (!(await git.hasCleanWorkingTree({ cwd: repoPath }))) {
+        // An earlier issue that failed verification leaves its edits behind; git checkout
+        // would carry them into this branch and this issue's PR. Stash, never delete.
+        await git.stashAll({ cwd: repoPath, message: `nightshift: leftovers before ${branch}` });
+        logger.warn("scout", "Stashed uncommitted leftovers in the target repo", { issueKey, branch });
+      }
       await runCommand(`git fetch origin ${baseBranch}`, { cwd: repoPath, timeoutMs: 120_000 }).catch(() => null);
       await git.checkoutExistingOrCreate({ cwd: repoPath, branch, startPoint: `origin/${baseBranch}` }).catch(async () => {
         // fallback if origin/baseBranch not present locally
@@ -191,7 +198,26 @@ export function createCrew({ config, logger, stateRef }) {
       stateRef.state = saveAndReturn(config.paths.stateFile, stateRef.state);
       maybeSimulateCrash(config, logger, "PATCHING");
 
-      const result = await runTirionFix({ tirionCmd, cwd: repoPath, issue, dryRun, logger });
+      const attempts = Math.max(1, config.run.maxAttemptsPerIssue);
+      const timeoutMs = config.tirion.timeoutMinutes * 60_000;
+      let result;
+      for (let attempt = 1; attempt <= attempts; attempt++) {
+        result = await runTirionFix({ tirionCmd, cwd: repoPath, issue, dryRun, logger, timeoutMs });
+        if (result.ok) break;
+        if (await hasFixerChanges(repoPath, config.targetDefaultBranch)) {
+          // Seen in a real run: Tirion committed the fix, then never exited and was killed
+          // by the timeout. The work is there; verify_fix's tests decide if it is good.
+          logger.warn("fixer", "Tirion exited abnormally but left changes; handing them to the verifier", {
+            issue: issue.key, code: result.code, killedByTimeout: result.killedByTimeout,
+          });
+          result = { ...result, ok: true, abnormalExit: true };
+          break;
+        }
+        if (attempt < attempts) {
+          logger.warn("fixer", "Tirion failed without changes; retrying", { issue: issue.key, attempt, of: attempts });
+          await new Promise((r) => setTimeout(r, 30_000));
+        }
+      }
 
       if (!result.ok) {
         const msg = `Tirion failed (code=${result.code}): ${tail(result.stderr || result.stdout, 800)}`;
@@ -202,7 +228,7 @@ export function createCrew({ config, logger, stateRef }) {
 
       stateRef.state = { ...stateRef.state, activeJob: stepJob(stateRef.state.activeJob, "PATCHED", `Tirion finished for ${issue.key}`) };
       stateRef.state = saveAndReturn(config.paths.stateFile, stateRef.state);
-      return { ok: true, summary: result.summary || null, prompt: buildPromptPreview(issue), dryRun: !!dryRun };
+      return { ok: true, abnormalExit: !!result.abnormalExit, summary: result.summary || null, prompt: buildPromptPreview(issue), dryRun: !!dryRun };
     },
   });
 
@@ -210,6 +236,7 @@ export function createCrew({ config, logger, stateRef }) {
     name: "verify_fix",
     description: "Run local checks and confirm SonarQube status/gate is acceptable.",
     inputSchema: {
+      patch: "object",
       issue: "object",
       repoPath: "string",
       dryRun: "boolean",
@@ -218,13 +245,22 @@ export function createCrew({ config, logger, stateRef }) {
       sonarOrganization: "string",
       sonarProjectKey: "string",
     },
-    execute: async ({ issue, repoPath, dryRun, sonarHost, sonarToken, sonarOrganization, sonarProjectKey }) => {
+    execute: async ({ patch, issue, repoPath, dryRun, sonarHost, sonarToken, sonarOrganization, sonarProjectKey }) => {
+      if (!patch?.ok) {
+        // Passing tests on untouched (or half-edited) code proves nothing; never publish it.
+        const reason = `Fixer did not produce a fix: ${patch?.error || "unknown error"}`;
+        logger.warn("verifier", "Skipping verification: fixer failed", { issue: issue.key });
+        return { ok: false, checks: [], reason };
+      }
       logger.info("verifier", "Verifying fix", { issue: issue.key, dryRun });
       stateRef.state = { ...stateRef.state, activeJob: stepJob(stateRef.state.activeJob, "VERIFYING", `Verifying ${issue.key}`) };
       stateRef.state = saveAndReturn(config.paths.stateFile, stateRef.state);
       maybeSimulateCrash(config, logger, "VERIFYING");
 
       const checks = [];
+      if (patch.abnormalExit) {
+        checks.push({ name: "tirion", ok: true, warning: "Tirion did not exit cleanly; its changes are judged by the checks below" });
+      }
 
       // Local tests/lint are best-effort and configurable by convention.
       if (!dryRun) {
@@ -396,6 +432,16 @@ export function createCrew({ config, logger, stateRef }) {
   });
 
   return { runner, workflow: buildIssueWorkflow() };
+}
+
+async function hasFixerChanges(cwd, baseBranch) {
+  try {
+    if (!(await git.hasCleanWorkingTree({ cwd }))) return true;
+    const ahead = await git.commitsAhead({ cwd, baseBranch });
+    return ahead.ok && ahead.count > 0;
+  } catch {
+    return false;
+  }
 }
 
 function saveAndReturn(file, state) {

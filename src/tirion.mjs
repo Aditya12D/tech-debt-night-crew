@@ -13,7 +13,7 @@ import { runCommand, tail } from "./shell.mjs";
  *   tirion
  *   tirion --access workspace-write
  */
-export async function runTirionFix({ tirionCmd, cwd, issue, dryRun, logger }) {
+export async function runTirionFix({ tirionCmd, cwd, issue, dryRun, logger, timeoutMs = 20 * 60_000 }) {
   const prompt = buildPrompt(issue);
 
   if (dryRun) {
@@ -33,7 +33,7 @@ export async function runTirionFix({ tirionCmd, cwd, issue, dryRun, logger }) {
   const cmd = `${base} --prompt @${quotePath(promptFile)}`;
   logger.info("fixer", "Invoking Tirion headlessly", { cmd, issue: issue.key, file: issue.filePath, line: issue.line, promptFile });
 
-  const result = await runCommand(cmd, { cwd, timeoutMs: 20 * 60_000 });
+  const result = await runCommand(cmd, { cwd, timeoutMs });
   try { fs.unlinkSync(promptFile); } catch { /* ignore */ }
 
   const summary = {

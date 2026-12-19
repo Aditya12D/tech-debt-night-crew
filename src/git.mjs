@@ -39,6 +39,12 @@ export async function checkoutExistingOrCreate({ cwd, branch, startPoint }) {
   return checkoutBranch({ cwd, branch, create: true, startPoint });
 }
 
+export async function stashAll({ cwd, message }) {
+  const r = await git(`stash push --include-untracked -m "${message}"`, { cwd });
+  if (!r.ok) throw new Error(`git stash failed: ${tail(r.stderr || r.stdout)}`);
+  return r;
+}
+
 export async function addAll({ cwd }) {
   const r = await git("add -A", { cwd });
   if (!r.ok) throw new Error(`git add failed: ${tail(r.stderr)}`);

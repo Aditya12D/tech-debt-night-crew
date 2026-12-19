@@ -53,6 +53,8 @@ export function loadConfig({ dryRunOverride } = {}) {
       // Base Tirion command. The runner appends: --prompt @<tempfile>
       // Example: "tirion" or "tirion --access workspace-write"
       cmd: env("TIRION_CMD", "tirion"),
+      // A clean fix took ~80s in real runs; this only bounds a Tirion that never exits.
+      timeoutMinutes: num("TIRION_TIMEOUT_MINUTES", 20),
     },
 
     run: {

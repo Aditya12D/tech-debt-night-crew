@@ -43,9 +43,11 @@ export function markIssue(state, issueKey, record) {
   };
 }
 
-export function isDone(state, issueKey) {
+export function isDone(state, issueKey, { dryRun = false } = {}) {
   const r = state.completed[issueKey];
-  return r && ["fixed", "needs-human", "skipped", "dry-run-fixed"].includes(r.status);
+  // A dry run changed nothing in the real repo, so it must not hide the issue from a real run.
+  if (r?.status === "dry-run-fixed") return dryRun;
+  return !!r && ["fixed", "needs-human", "skipped"].includes(r.status);
 }
 
 export function newJob({ runId, issue }) {

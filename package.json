@@ -16,7 +16,8 @@
     "dry-run": "node src/index.mjs run --dry-run",
     "check": "node --check src/index.mjs",
     "check:all": "node scripts/check-all.mjs",
-    "test": "npm run check:all"
+    "test": "npm run check:all",
+    "test:smoke": "node test/real-path.smoke.mjs"
   },
   "dependencies": {
     "@future-agi/omega-core": "^1.4.2",

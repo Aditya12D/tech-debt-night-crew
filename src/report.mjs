@@ -30,7 +30,8 @@ export function summarizeRun({ state, runId, config, events = [] }) {
   const hasMsg = (re) => events.filter((e) => re.test(e.msg || ""));
   const gateEvents = hasMsg(/quality gate status/i);
   const lastGate = gateEvents.length ? gateEvents[gateEvents.length - 1]?.data?.status : null;
-  const resumedEvents = hasMsg(/Resuming Omega workflow from saved checkpoint|Found interrupted active job/i);
+  // Every restart of a shift appends to the same log, so restarts = starts - 1.
+  const restarts = Math.max(0, hasMsg(/Night Shift starting/).length - 1);
   const tirionEvents = hasMsg(/Invoking Tirion headlessly/i);
   const checkpointEvents = hasMsg(/checkpoint saved/i);
   const pollEvents = hasMsg(/No safe actionable SonarQube issues found/i);
@@ -61,7 +62,7 @@ export function summarizeRun({ state, runId, config, events = [] }) {
       sonarqubePolls: pollEvents.length,
       tirionInvocations: tirionEvents.length,
       omegaCheckpoints: checkpointEvents.length,
-      resumeEvents: resumedEvents.length,
+      resumeEvents: restarts,
       endGateStatus: lastGate || null,
     },
     evidence: {
@@ -103,7 +104,7 @@ export function renderMorningReport(summary) {
   lines.push(`- SonarQube issue polls: **${s.sonarqubePolls ?? 0}** (the crew kept watching even when the queue was empty).`);
   lines.push(`- Tirion fix invocations: **${s.tirionInvocations ?? 0}**`);
   lines.push(`- Omega checkpoints saved: **${s.omegaCheckpoints ?? 0}**`);
-  lines.push(`- Crash/resume recoveries observed: **${s.resumeEvents ?? 0}**`);
+  lines.push(`- Restarts recovered (pull-the-plug): **${s.resumeEvents ?? 0}**`);
   lines.push("");
 
   lines.push("## Fixed in this run");
