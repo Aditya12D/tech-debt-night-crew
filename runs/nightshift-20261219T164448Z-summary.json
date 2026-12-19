@@ -1,0 +1,65 @@
+{
+  "runId": "nightshift-20261219T164448Z",
+  "generatedAt": "2026-12-19T16:50:53.190Z",
+  "target": {
+    "repo": "Aditya12D/nightshift-demo-target",
+    "branch": "main",
+    "sonarProject": "Aditya12D_nightshift-demo-target"
+  },
+  "totals": {
+    "fixed": 8,
+    "needsHuman": 0,
+    "failed": 0
+  },
+  "thisRun": {
+    "fixed": [
+      {
+        "key": "AaKPH725zAHrD9iM_VVa",
+        "status": "fixed",
+        "runId": "nightshift-20261219T164448Z",
+        "prUrl": "https://github.com/Aditya12D/nightshift-demo-target/pull/12",
+        "branch": "nightshift/fix-AaKPH725zAHrD9iM_VVa",
+        "title": "fix(sonar): javascript:S7773 - Prefer `Number.parseInt` over `parseInt`.",
+        "resolvedAt": "2026-12-19T16:45:47.557Z"
+      }
+    ],
+    "needsHuman": []
+  },
+  "shift": {
+    "startedAt": "2026-12-19T16:44:48.358Z",
+    "endedAt": "2026-12-19T16:50:53.185Z",
+    "durationMs": 364827,
+    "durationHours": 0.1,
+    "sonarqubePolls": 5,
+    "tirionInvocations": 2,
+    "omegaCheckpoints": 7,
+    "resumeEvents": 1,
+    "endGateStatus": "OK"
+  },
+  "evidence": {
+    "log": "runs/nightshift-20261219T164448Z.log",
+    "jsonl": "runs/nightshift-20261219T164448Z.jsonl",
+    "report": "runs/nightshift-20261219T164448Z-morning-report.md",
+    "summary": "runs/nightshift-20261219T164448Z-summary.json",
+    "pullThePlugProof": "runs/CRASH-RESUME-PROOF.md",
+    "demoVideo": "docs/night-shift-demo.mp4",
+    "prs": [
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/5",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/6",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/7",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/8",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/9",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/10",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/11",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/12"
+    ]
+  },
+  "activeJob": null,
+  "stats": {
+    "runs": 3,
+    "fixed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "needsHuman": 0
+  }
+}
