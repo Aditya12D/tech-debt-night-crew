@@ -2,6 +2,17 @@
 
 > Night Shift hackathon (WeMakeDevs x Sonar x Future AGI) project: an Omega-orchestrated crew that fixes SonarQube tech debt overnight using Tirion, with crash-safe resume and a morning report.
 
+## For judges: the evidence in one table
+
+| Requirement | Where to check |
+|---|---|
+| Tirion writes the fixes, SonarQube gate passing on `main` | [SonarCloud: this repo](https://sonarcloud.io/project/overview?id=Aditya12D_tech-debt-night-crew) · [SonarCloud: demo target](https://sonarcloud.io/project/overview?id=Aditya12D_nightshift-demo-target) · every crew PR below was written by headless Tirion (`src/tirion.mjs`) |
+| Agents on Omega for 6+ hours, unattended | [`runs/nightshift-20261219T101200Z.log`](runs/nightshift-20261219T101200Z.log): 6.01 h, exit 0, 6 fixes, 352 SonarQube polls, 42 Omega checkpoints |
+| Pull-the-plug test | [`runs/nightshift-20261219T164448Z.log`](runs/nightshift-20261219T164448Z.log): real `kill -9` of node + Tirion mid-fix, same command restarted, resumed from the Omega checkpoint, PR [#12](https://github.com/Aditya12D/nightshift-demo-target/pull/12) opened |
+| Morning report | [`runs/nightshift-20261219T101200Z-morning-report.md`](runs/nightshift-20261219T101200Z-morning-report.md) (6 h shift) · `npm run report` |
+| Real PRs, never auto-merged | Demo target [#5–#12](https://github.com/Aditya12D/nightshift-demo-target/pulls?q=is%3Apr) |
+| Try the pull-the-plug test yourself (no tokens, ~1 min) | `npm ci`, then `SIMULATE_CRASH_AT=VERIFYING RUN_HOURS=0.01 node src/index.mjs run --dry-run` (the crew exits mid-job), then the same command without `SIMULATE_CRASH_AT`: it logs `Found interrupted active job; resuming` and `Resuming Omega workflow from saved checkpoint`. With tokens, kill a real `npm run nightshift` instead ([details](#pull-the-plug-test-crashresume-proof)). `npm run test:smoke` checks the real fix path offline. |
+
 ## What it does
 
 A small team of agents runs overnight against a target GitHub repo:

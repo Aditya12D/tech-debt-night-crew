@@ -20,14 +20,14 @@ const events = [
   ev("2026-12-19T00:00:11.000Z", "WARN", "system", "Found interrupted active job; resuming"),
   ev("2026-12-19T00:01:00.000Z", "INFO", "verifier", "Quality gate status", { status: "OK" }),
 ];
-const summary = summarizeRun({ state, runId, config, events });
+const summary = summarizeRun({ state, runId, config, events, prGates: { "https://github.com/o/r/pull/1": "OK" } });
 const md = renderMorningReport(summary);
 
 assert.match(md, /fixed 1 issue and left 1 PR for your review\. Nothing broke\. Someone pulled the plug 1 time/);
 assert.match(md, /This shift: \*\*1 fixed\*\*, \*\*0 need you\*\*, \*\*0 failed\*\*/);
 assert.match(md, /All shifts so far: 2 fixed/);
 assert.match(md, /1x WARN \[system\] Found interrupted active job; resuming/);
-assert.match(md, /Review and merge https:\/\/github\.com\/o\/r\/pull\/1/);
+assert.match(md, /Review and merge https:\/\/github\.com\/o\/r\/pull\/1 \(SonarCloud check passed/);
 assert.ok(!md.includes("pull/0"), "only this run's PRs are in the to-do list");
 assert.match(md, /Pull-the-plug proof: `runs\/nightshift-test\.log`/);
 assert.ok(!md.includes(".mp4"), "the video is not in the repo, so the report must not link it");
@@ -40,5 +40,16 @@ const quiet = renderMorningReport(summarizeRun({
 assert.match(quiet, /the crew fixed 0 issues\.(?! Nothing broke)/);
 assert.match(quiet, /Nothing to do\. Go get breakfast\./);
 assert.match(quiet, /CRASH-RESUME-PROOF\.md/);
+
+// Local tests passed but SonarCloud failed the PR: the report must say so and must not say "merge".
+const gateFail = renderMorningReport(summarizeRun({ state, runId, config, events, prGates: { "https://github.com/o/r/pull/1": "ERROR" } }));
+assert.match(gateFail, /But 1 PR failed SonarCloud's check, so don't merge it as is\./);
+assert.ok(!gateFail.includes("Nothing broke"));
+assert.match(gateFail, /Do not merge https:\/\/github\.com\/o\/r\/pull\/1/);
+assert.match(gateFail, /SonarCloud's quality gate failed on https:\/\/github\.com\/o\/r\/pull\/1/);
+
+// No gate result yet: no merge advice either way.
+const pending = renderMorningReport(summarizeRun({ state, runId, config, events }));
+assert.match(pending, /Review https:\/\/github\.com\/o\/r\/pull\/1 \(SonarCloud check not reported yet/);
 
 console.log("report test passed");

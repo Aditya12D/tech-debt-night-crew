@@ -1,0 +1,108 @@
+{
+  "runId": "nightshift-20261220T080705Z",
+  "generatedAt": "2026-12-20T08:25:40.763Z",
+  "target": {
+    "repo": "Aditya12D/tech-debt-night-crew",
+    "branch": "main",
+    "sonarProject": "Aditya12D_tech-debt-night-crew"
+  },
+  "totals": {
+    "fixed": 12,
+    "needsHuman": 0,
+    "failed": 0
+  },
+  "thisRun": {
+    "fixed": [
+      {
+        "key": "AaKFZC36_pcZSsxk3NzS",
+        "status": "fixed",
+        "runId": "nightshift-20261220T080705Z",
+        "prUrl": "https://github.com/Aditya12D/tech-debt-night-crew/pull/1",
+        "branch": "nightshift/fix-AaKFZC36_pcZSsxk3NzS",
+        "title": "fix(sonar): javascript:S8786 - Simplify this regular expression to reduce its runtime, as …",
+        "resolvedAt": "2026-12-20T08:08:14.823Z",
+        "prGate": "OK"
+      },
+      {
+        "key": "AaKFZC36_pcZSsxk3NzT",
+        "status": "fixed",
+        "runId": "nightshift-20261220T080705Z",
+        "prUrl": "https://github.com/Aditya12D/tech-debt-night-crew/pull/2",
+        "branch": "nightshift/fix-AaKFZC36_pcZSsxk3NzT",
+        "title": "fix(sonar): javascript:S8786 - Simplify this regular expression to reduce its runtime, as …",
+        "resolvedAt": "2026-12-20T08:08:45.229Z",
+        "prGate": "OK"
+      },
+      {
+        "key": "AaKFZC36_pcZSsxk3NzU",
+        "status": "fixed",
+        "runId": "nightshift-20261220T080705Z",
+        "prUrl": "https://github.com/Aditya12D/tech-debt-night-crew/pull/3",
+        "branch": "nightshift/fix-AaKFZC36_pcZSsxk3NzU",
+        "title": "fix(sonar): javascript:S8786 - Simplify this regular expression to reduce its runtime, as …",
+        "resolvedAt": "2026-12-20T08:10:12.922Z",
+        "prGate": "OK"
+      },
+      {
+        "key": "AaKFZC5E_pcZSsxk3NzV",
+        "status": "fixed",
+        "runId": "nightshift-20261220T080705Z",
+        "prUrl": "https://github.com/Aditya12D/tech-debt-night-crew/pull/4",
+        "branch": "nightshift/fix-AaKFZC5E_pcZSsxk3NzV",
+        "title": "fix(sonar): javascript:S8786 - Simplify this regular expression to reduce its runtime, as …",
+        "resolvedAt": "2026-12-20T08:10:43.881Z",
+        "prGate": "ERROR"
+      }
+    ],
+    "needsHuman": [],
+    "failed": []
+  },
+  "problems": [
+    {
+      "level": "WARN",
+      "agent": "verifier",
+      "msg": "SonarQube issue still OPEN (scan may be pending); local checks passed",
+      "count": 4
+    }
+  ],
+  "shift": {
+    "startedAt": "2026-12-20T08:07:05.125Z",
+    "endedAt": "2026-12-20T08:22:53.922Z",
+    "durationMs": 948797,
+    "durationHours": 0.26,
+    "sonarqubePolls": 12,
+    "tirionInvocations": 4,
+    "omegaCheckpoints": 28,
+    "resumeEvents": 0,
+    "endGateStatus": "OK"
+  },
+  "evidence": {
+    "log": "runs/nightshift-20261220T080705Z.log",
+    "jsonl": "runs/nightshift-20261220T080705Z.jsonl",
+    "report": "runs/nightshift-20261220T080705Z-morning-report.md",
+    "summary": "runs/nightshift-20261220T080705Z-summary.json",
+    "pullThePlugProof": "runs/CRASH-RESUME-PROOF.md",
+    "prs": [
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/5",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/6",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/7",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/8",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/9",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/10",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/11",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/12",
+      "https://github.com/Aditya12D/tech-debt-night-crew/pull/1",
+      "https://github.com/Aditya12D/tech-debt-night-crew/pull/2",
+      "https://github.com/Aditya12D/tech-debt-night-crew/pull/3",
+      "https://github.com/Aditya12D/tech-debt-night-crew/pull/4"
+    ]
+  },
+  "activeJob": null,
+  "stats": {
+    "runs": 4,
+    "fixed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "needsHuman": 0
+  }
+}
