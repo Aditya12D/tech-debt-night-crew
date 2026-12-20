@@ -117,11 +117,11 @@ export function isSafeIssue(issue) {
 
 function parseEffortMinutes(effort) {
   if (!effort || typeof effort !== "string") return null;
-  const m = effort.match(/(\d+)min/);
+  const m = effort.match(/^(\d+)min$/);
   if (m) return Number(m[1]);
-  const h = effort.match(/(\d+)h/);
+  const h = effort.match(/^(\d+)h$/);
   if (h) return Number(h[1]) * 60;
-  const d = effort.match(/(\d+)d/);
+  const d = effort.match(/^(\d+)d$/);
   if (d) return Number(d[1]) * 8 * 60;
   return null;
 }
