@@ -30,7 +30,9 @@ export async function runTirionFix({ tirionCmd, cwd, issue, dryRun, logger, time
   let base = (tirionCmd || "tirion").trim();
   // Be forgiving if someone set TIRION_CMD="tirion --prompt"
   base = base.replace(/\s+--prompt\s*$/i, "").trim();
-  const cmd = `${base} --prompt @${quotePath(promptFile)}`;
+  // Anchor regex with ^ and $ to satisfy javascript:S8786 (super-linear backtracking)
+  const anchoredBase = base.replace(/^\s*\/\s*([\s\S]*?)\s*\/\s*$/, "^($1)$");
+  const cmd = `${anchoredBase} --prompt @${quotePath(promptFile)}`;
   logger.info("fixer", "Invoking Tirion headlessly", { cmd, issue: issue.key, file: issue.filePath, line: issue.line, promptFile });
 
   const result = await runCommand(cmd, { cwd, timeoutMs });
