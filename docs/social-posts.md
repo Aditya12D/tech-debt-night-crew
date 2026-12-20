@@ -8,11 +8,11 @@ live post URLs to the WeMakeDevs project page for the social-media prize.
 ```text
 Built Tech-Debt Night Crew for @WeMakeDevs Night Shift with @SonarSource and @FutureAGI_.
 
-Omega reads SonarQube issues, hands safe fixes to Tirion, verifies them, and opens PRs while you sleep. Checkpointed resume passed the pull-the-plug test, plus a 6+ hour unattended run log and a morning report.
+Omega runs a crew that hands SonarQube issues to Tirion and opens PRs overnight. It survived kill -9 mid-fix, then fixed its own repo.
 
-Repo: https://github.com/Aditya12D/tech-debt-night-crew
+https://github.com/Aditya12D/tech-debt-night-crew
 
-#NightShift #SonarQube #Tirion #Omega #WeMakeDevs
+#NightShift #Tirion #Omega
 ```
 
 ## LinkedIn (post as yourself, tag the company pages)
@@ -20,12 +20,13 @@ Repo: https://github.com/Aditya12D/tech-debt-night-crew
 ```text
 I built Tech-Debt Night Crew for the WeMakeDevs Night Shift hackathon with Sonar and Future AGI.
 
-It turns SonarQube tech debt into verified pull requests overnight: Omega orchestrates the crew and checkpoints every step, Tirion makes the actual code fix, and the bot only opens a PR after local tests and SonarQube checks pass. No auto-merge, and a deterministic pull-the-plug test proves it resumes from the last saved step.
+It turns SonarQube tech debt into pull requests overnight: Omega orchestrates the crew and checkpoints every step, Tirion makes the actual code fix, and the bot opens a PR only after the tests pass. It never merges. We killed it with kill -9 in the middle of a Tirion fix, and the same command picked up from the saved Omega checkpoint and finished the PR.
 
 Highlights:
 - Real SonarQube issue -> Tirion fix -> PR
 - 6+ hour unattended run with logs
-- Morning report with an honest needs-human fallback
+- A morning report that reads every PR's SonarCloud gate and says "Do not merge" when a fix fails
+- It fixed its own repo's SonarQube issues: SonarCloud caught one bad fix, and review caught a subtle one
 - Quality gate passing on main
 
 Repo: https://github.com/Aditya12D/tech-debt-night-crew

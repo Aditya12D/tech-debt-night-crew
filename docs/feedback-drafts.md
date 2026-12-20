@@ -12,10 +12,13 @@ Paste these into the official feedback forms when you have the links. Keep them 
 **What broke / was confusing**
 - In one earlier real run Tirion produced and committed the fix but the process did not exit cleanly; the wrapper killed it at its timeout, which made the caller initially treat the fix as failed.
 - Model/provider setup was the highest-friction part: some free-tier options were unavailable or too small for Tirion's prompt budget.
+- On the self-fix shift, one fix passed our local checks but failed SonarCloud's PR gate (PR #4): Tirion left the flagged regex in place and added a new one. Another prompt asked for one exact issue, and Tirion fixed all three similar regexes in the function on every branch, which produced duplicate PRs.
+- An anchored regex fix cleared `javascript:S8786` but silently narrowed what the function accepts (`1d2h` became unknown). Only human review caught it.
 
 **What is missing / would help**
 - A clearer headless "job done" exit contract (or explicit detection when the working tree already contains the commit) would make automation more robust.
 - A tiny machine-readable result file (status, files changed, commit SHA, tests run) would remove guesswork for orchestrators.
+- A headless "verify against SonarQube" step (run the rule on the changed file before exiting) would catch fixes that pass tests but not the rule.
 
 ## Omega feedback
 
