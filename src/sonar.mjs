@@ -117,15 +117,13 @@ export function isSafeIssue(issue) {
   return { safe: true, reason: "safe" };
 }
 
+// Sonar efforts look like "20min", "1h30min" or "1d2h" (a day is 8 h). One anchored pattern reads every
+// part, so a compound effort cannot slip past the 30-minute cap as "unknown", and it cannot backtrack (S8786).
 function parseEffortMinutes(effort) {
   if (!effort || typeof effort !== "string") return null;
-  const m = effort.match(/(\d+)min/);
-  if (m) return Number(m[1]);
-  const h = effort.match(/(\d+)h/);
-  if (h) return Number(h[1]) * 60;
-  const d = effort.match(/(\d+)d/);
-  if (d) return Number(d[1]) * 8 * 60;
-  return null;
+  const m = effort.replaceAll(" ", "").match(/^(?:(\d+)d)?(?:(\d+)h)?(?:(\d+)min)?$/);
+  if (!m || !(m[1] || m[2] || m[3])) return null;
+  return Number(m[1] || 0) * 8 * 60 + Number(m[2] || 0) * 60 + Number(m[3] || 0);
 }
 
 export function normalizeIssue(issue) {
