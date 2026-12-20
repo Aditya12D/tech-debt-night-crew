@@ -20,6 +20,7 @@ export function summarizeRun({ state, runId, config, events = [] }) {
   const failed = completed.filter((x) => x.status === "failed");
   const lastRunFixed = fixed.filter((x) => x.runId === runId);
   const lastRunNeedsHuman = needsHuman.filter((x) => x.runId === runId);
+  const lastRunFailed = failed.filter((x) => x.runId === runId);
 
   // Shift telemetry derived from the actual run log (not guessed from state).
   const timed = events.filter((e) => e.ts).map((e) => Date.parse(e.ts)).filter((n) => Number.isFinite(n));
@@ -37,6 +38,16 @@ export function summarizeRun({ state, runId, config, events = [] }) {
   const pollEvents = hasMsg(/No safe actionable SonarQube issues found/i);
   const prs = fixed.map((x) => x.prUrl).filter(Boolean);
 
+  // Every WARN/ERROR in the log, grouped, so the report owns up to each hiccup instead of hiding it.
+  const problemMap = new Map();
+  for (const e of events) {
+    if (e.level !== "WARN" && e.level !== "ERROR") continue;
+    const k = `${e.level}|${e.agent}|${e.msg}`;
+    const p = problemMap.get(k) || { level: e.level, agent: e.agent, msg: e.msg, count: 0 };
+    p.count += 1;
+    problemMap.set(k, p);
+  }
+
   return {
     runId,
     generatedAt: new Date().toISOString(),
@@ -53,7 +64,9 @@ export function summarizeRun({ state, runId, config, events = [] }) {
     thisRun: {
       fixed: lastRunFixed,
       needsHuman: lastRunNeedsHuman,
+      failed: lastRunFailed,
     },
+    problems: [...problemMap.values()],
     shift: {
       startedAt,
       endedAt,
@@ -70,8 +83,8 @@ export function summarizeRun({ state, runId, config, events = [] }) {
       jsonl: `runs/${runId}.jsonl`,
       report: `runs/${runId}-morning-report.md`,
       summary: `runs/${runId}-summary.json`,
-      pullThePlugProof: "runs/CRASH-RESUME-PROOF.md",
-      demoVideo: "docs/night-shift-demo.mp4",
+      // A real kill in this run is its own proof; otherwise point at the deterministic test.
+      pullThePlugProof: restarts ? `runs/${runId}.log` : "runs/CRASH-RESUME-PROOF.md",
       prs,
     },
     activeJob: state.activeJob,
@@ -84,6 +97,8 @@ export function renderMorningReport(summary) {
   const s = summary.shift || {};
   lines.push("# Night Shift Morning Report");
   lines.push("");
+  lines.push(`> ${headline(summary)}`);
+  lines.push("");
   lines.push(`- Run: \`${summary.runId}\``);
   lines.push(`- Generated: ${summary.generatedAt}`);
   lines.push(`- Target: \`${summary.target.repo || "(local repo)"}\` (branch: \`${summary.target.branch}\`)`);
@@ -94,9 +109,9 @@ export function renderMorningReport(summary) {
   lines.push("");
   lines.push(`- On watch from **${s.startedAt || "unknown"}** to **${s.endedAt || "unknown"}** (${s.durationHours ?? 0} h).`);
   lines.push(`- Quality gate at the end of the shift: **${s.endGateStatus || "not observed"}**`);
-  lines.push(`- Fixed (total recorded): **${summary.totals.fixed}**`);
-  lines.push(`- Needs human attention (total recorded): **${summary.totals.needsHuman}**`);
-  lines.push(`- Failed: **${summary.totals.failed}**`);
+  const t = summary.thisRun;
+  lines.push(`- This shift: **${t.fixed.length} fixed**, **${t.needsHuman.length} need you**, **${(t.failed || []).length} failed**.`);
+  lines.push(`- All shifts so far: ${summary.totals.fixed} fixed, ${summary.totals.needsHuman} need you, ${summary.totals.failed} failed.`);
   lines.push("");
 
   lines.push("## What the crew did while you slept");
@@ -120,26 +135,20 @@ export function renderMorningReport(summary) {
   }
   lines.push("");
 
-  lines.push("## Pull requests opened (never auto-merged)");
-  if (!summary.evidence.prs.length) {
-    lines.push("");
-    lines.push("- No PR was opened in the recorded runs.");
-  } else {
-    lines.push("");
-    for (const url of summary.evidence.prs) lines.push(`- ${url}`);
-  }
+  lines.push("## What went wrong");
+  lines.push("");
+  const problems = summary.problems || [];
+  if (!problems.length) lines.push("- Nothing. Suspicious, but true: the log has no warnings or errors.");
+  for (const p of problems) lines.push(`- ${p.count}x ${p.level} [${p.agent}] ${p.msg}`);
   lines.push("");
 
-  lines.push("## Needs your attention");
-  if (summary.thisRun.needsHuman.length === 0) {
-    lines.push("");
-    lines.push("- Nothing flagged for human review in this run.");
-  } else {
-    lines.push("");
-    for (const item of summary.thisRun.needsHuman) {
-      lines.push(`- \`${item.key}\` - ${item.reason || "needs review"}`);
-    }
-  }
+  lines.push("## Your move");
+  lines.push("");
+  const reviewPrs = t.fixed.map((x) => x.prUrl).filter(Boolean);
+  for (const url of reviewPrs) lines.push(`- Review and merge ${url} (the crew never merges its own work).`);
+  for (const item of t.needsHuman) lines.push(`- Needs a human: \`${item.key}\` - ${item.reason || "needs review"}`);
+  for (const item of t.failed || []) lines.push(`- Failed: \`${item.key}\` - ${item.reason || "see the run log"}`);
+  if (!reviewPrs.length && !t.needsHuman.length && !(t.failed || []).length) lines.push("- Nothing to do. Go get breakfast.");
   lines.push("");
 
   lines.push("## Evidence");
@@ -147,7 +156,6 @@ export function renderMorningReport(summary) {
   lines.push(`- Run log: \`${summary.evidence.log}\``);
   lines.push(`- Structured events: \`${summary.evidence.jsonl}\``);
   lines.push(`- Pull-the-plug proof: \`${summary.evidence.pullThePlugProof}\``);
-  lines.push(`- Demo video: \`${summary.evidence.demoVideo}\``);
   lines.push("");
 
   lines.push("## Honesty / limits");
@@ -160,8 +168,30 @@ export function renderMorningReport(summary) {
     lines.push(`- The run ended with an active job still recorded: \`${summary.activeJob.issueKey}\` at step \`${summary.activeJob.step}\` (this should resume on next start).`);
   }
   lines.push("");
+  lines.push("— Scout, Fixer, Verifier, Publisher and Reporter, signing off.");
+  lines.push("");
 
   return lines.join("\n");
+}
+
+const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+// One honest, slightly cheerful sentence built only from the numbers below it.
+export function headline(summary) {
+  const t = summary.thisRun;
+  const failed = (t.failed || []).length;
+  const prs = t.fixed.filter((x) => x.prUrl).length;
+  const bits = [`fixed ${count(t.fixed.length, "issue")}`];
+  if (prs) bits.push(`left ${count(prs, "PR")} for your review`);
+  if (t.needsHuman.length) bits.push(`flagged ${t.needsHuman.length} for you`);
+  if (failed) bits.push(`failed on ${failed}`);
+  const last = bits.pop();
+  let line = `Good morning. While you slept the crew ${bits.length ? `${bits.join(", ")} and ${last}` : last}.`;
+  const errors = (summary.problems || []).some((p) => p.level === "ERROR");
+  if (!t.needsHuman.length && !failed && !errors) line += " Nothing broke.";
+  const restarts = summary.shift?.resumeEvents || 0;
+  if (restarts) line += ` Someone pulled the plug ${count(restarts, "time")}; the crew got back up and finished the job.`;
+  return line;
 }
 
 export function writeMorningReport({ runsDir, runId, config, stateFile }) {

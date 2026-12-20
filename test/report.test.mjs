@@ -1,0 +1,44 @@
+// Checks the morning report says what happened, owns up to warnings, and links only real files.
+// Run: node test/report.test.mjs
+import assert from "node:assert/strict";
+import { summarizeRun, renderMorningReport } from "../src/report.mjs";
+
+const runId = "nightshift-test";
+const config = { targetRepoOwner: "o", targetRepoName: "r", targetDefaultBranch: "main", sonar: { projectKey: "o_r" } };
+const ev = (ts, level, agent, msg, data) => ({ ts, level, agent, msg, data });
+
+// A shift with one real kill: two starts, one warning, one fix with a PR.
+const state = {
+  completed: {
+    A: { status: "fixed", runId, prUrl: "https://github.com/o/r/pull/1", title: "fix A" },
+    B: { status: "fixed", runId: "older-run", prUrl: "https://github.com/o/r/pull/0" },
+  },
+};
+const events = [
+  ev("2026-12-19T00:00:00.000Z", "INFO", "system", "Night Shift starting"),
+  ev("2026-12-19T00:00:10.000Z", "INFO", "system", "Night Shift starting"),
+  ev("2026-12-19T00:00:11.000Z", "WARN", "system", "Found interrupted active job; resuming"),
+  ev("2026-12-19T00:01:00.000Z", "INFO", "verifier", "Quality gate status", { status: "OK" }),
+];
+const summary = summarizeRun({ state, runId, config, events });
+const md = renderMorningReport(summary);
+
+assert.match(md, /fixed 1 issue and left 1 PR for your review\. Nothing broke\. Someone pulled the plug 1 time/);
+assert.match(md, /This shift: \*\*1 fixed\*\*, \*\*0 need you\*\*, \*\*0 failed\*\*/);
+assert.match(md, /All shifts so far: 2 fixed/);
+assert.match(md, /1x WARN \[system\] Found interrupted active job; resuming/);
+assert.match(md, /Review and merge https:\/\/github\.com\/o\/r\/pull\/1/);
+assert.ok(!md.includes("pull/0"), "only this run's PRs are in the to-do list");
+assert.match(md, /Pull-the-plug proof: `runs\/nightshift-test\.log`/);
+assert.ok(!md.includes(".mp4"), "the video is not in the repo, so the report must not link it");
+
+// A quiet shift with an error must not claim nothing broke.
+const quiet = renderMorningReport(summarizeRun({
+  state: { completed: {} }, runId, config,
+  events: [ev("2026-12-19T00:00:00.000Z", "ERROR", "scout", "SonarQube request failed")],
+}));
+assert.match(quiet, /the crew fixed 0 issues\.(?! Nothing broke)/);
+assert.match(quiet, /Nothing to do\. Go get breakfast\./);
+assert.match(quiet, /CRASH-RESUME-PROOF\.md/);
+
+console.log("report test passed");

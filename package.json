@@ -16,7 +16,7 @@
     "dry-run": "node src/index.mjs run --dry-run",
     "check": "node --check src/index.mjs",
     "check:all": "node scripts/check-all.mjs",
-    "test": "npm run check:all",
+    "test": "npm run check:all && node test/report.test.mjs",
     "test:smoke": "node test/real-path.smoke.mjs"
   },
   "dependencies": {

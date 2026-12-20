@@ -141,7 +141,7 @@ If the process dies mid-shift, run the same command again: it rejoins the same s
 
 The crew will:
 - write timestamped logs to `runs/<runId>.jsonl` and `runs/<runId>.log`
-- persist state to `.state/state.json` and Omega checkpoints to `.state/omega-checkpoint.json`
+- persist state to `.state/state.json` and Omega checkpoints to `.state/omega-checkpoints.jsonl`
 - generate `runs/<runId>-morning-report.md` and `runs/<runId>-summary.json`
 
 ## Pull-the-plug test (crash/resume proof)
