@@ -85,7 +85,7 @@ submission project's gate, also **Passed**.
 *(If the PRs aren't merged before recording, say instead: "We review and merge in the
 morning; SonarQube scanned every fix and the quality gate stays green.")*
 
-## Scene 6b · The crew fixes itself (added 20 Dec, final cut 2:57)
+## Scene 6b · The crew fixes itself (added 20 Dec, final cut 2:51)
 
 **Screen:** the four PRs the crew opened on this repo (`runs/nightshift-20261220T080705Z.*`),
 each with tests ✓; SonarCloud ✓ on #1–#3 and ✕ on #4. Then that shift's morning report:
