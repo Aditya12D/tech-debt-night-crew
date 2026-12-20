@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { loadState } from "./state.mjs";
+import { createSonarClient } from "./sonar.mjs";
 
 export function loadRunLog(runsDir, runId) {
   const file = path.join(runsDir, `${runId}.jsonl`);
@@ -13,12 +14,12 @@ export function loadRunLog(runsDir, runId) {
   return events;
 }
 
-export function summarizeRun({ state, runId, config, events = [] }) {
+export function summarizeRun({ state, runId, config, events = [], prGates = {} }) {
   const completed = Object.entries(state.completed || {}).map(([key, v]) => ({ key, ...v }));
   const fixed = completed.filter((x) => x.status === "fixed" || x.status === "dry-run-fixed");
   const needsHuman = completed.filter((x) => x.status === "needs-human");
   const failed = completed.filter((x) => x.status === "failed");
-  const lastRunFixed = fixed.filter((x) => x.runId === runId);
+  const lastRunFixed = fixed.filter((x) => x.runId === runId).map((x) => ({ ...x, prGate: prGates[x.prUrl] || null }));
   const lastRunNeedsHuman = needsHuman.filter((x) => x.runId === runId);
   const lastRunFailed = failed.filter((x) => x.runId === runId);
 
@@ -138,14 +139,21 @@ export function renderMorningReport(summary) {
   lines.push("## What went wrong");
   lines.push("");
   const problems = summary.problems || [];
-  if (!problems.length) lines.push("- Nothing. Suspicious, but true: the log has no warnings or errors.");
+  if (!problems.length && !t.fixed.some((x) => x.prGate === "ERROR")) lines.push("- Nothing. Suspicious, but true: the log has no warnings or errors.");
   for (const p of problems) lines.push(`- ${p.count}x ${p.level} [${p.agent}] ${p.msg}`);
+  for (const x of t.fixed) {
+    if (x.prGate === "ERROR") lines.push(`- SonarCloud's quality gate failed on ${x.prUrl}: local tests passed, but the fix did not satisfy Sonar.`);
+  }
   lines.push("");
 
   lines.push("## Your move");
   lines.push("");
   const reviewPrs = t.fixed.map((x) => x.prUrl).filter(Boolean);
-  for (const url of reviewPrs) lines.push(`- Review and merge ${url} (the crew never merges its own work).`);
+  for (const x of t.fixed.filter((f) => f.prUrl)) {
+    if (x.prGate === "ERROR") lines.push(`- Do not merge ${x.prUrl}: its SonarCloud check failed. Fix it by hand or close it.`);
+    else if (x.prGate === "OK") lines.push(`- Review and merge ${x.prUrl} (SonarCloud check passed; the crew never merges its own work).`);
+    else lines.push(`- Review ${x.prUrl} (SonarCloud check not reported yet; the crew never merges its own work).`);
+  }
   for (const item of t.needsHuman) lines.push(`- Needs a human: \`${item.key}\` - ${item.reason || "needs review"}`);
   for (const item of t.failed || []) lines.push(`- Failed: \`${item.key}\` - ${item.reason || "see the run log"}`);
   if (!reviewPrs.length && !t.needsHuman.length && !(t.failed || []).length) lines.push("- Nothing to do. Go get breakfast.");
@@ -185,19 +193,39 @@ export function headline(summary) {
   if (prs) bits.push(`left ${count(prs, "PR")} for your review`);
   if (t.needsHuman.length) bits.push(`flagged ${t.needsHuman.length} for you`);
   if (failed) bits.push(`failed on ${failed}`);
+  const gateFails = t.fixed.filter((x) => x.prGate === "ERROR").length;
   const last = bits.pop();
   let line = `Good morning. While you slept the crew ${bits.length ? `${bits.join(", ")} and ${last}` : last}.`;
+  if (gateFails) line += ` But ${gateFails === 1 ? "1 PR" : `${gateFails} PRs`} failed SonarCloud's check, so don't merge ${gateFails === 1 ? "it" : "them"} as is.`;
   const errors = (summary.problems || []).some((p) => p.level === "ERROR");
-  if (!t.needsHuman.length && !failed && !errors) line += " Nothing broke.";
+  if (!t.needsHuman.length && !failed && !errors && !gateFails) line += " Nothing broke.";
   const restarts = summary.shift?.resumeEvents || 0;
   if (restarts) line += ` Someone pulled the plug ${count(restarts, "time")}; the crew got back up and finished the job.`;
   return line;
 }
 
-export function writeMorningReport({ runsDir, runId, config, stateFile }) {
+// SonarCloud analyses every crew PR; the local tests can pass while that gate fails, so ask it.
+async function fetchPrGates(state, runId, config) {
+  const gates = {};
+  if (config.run?.dryRun || !config.sonar?.token) return gates;
+  const sonar = createSonarClient(config.sonar);
+  for (const x of Object.values(state.completed || {})) {
+    if (x.runId !== runId || !x.prUrl) continue;
+    try {
+      const data = await sonar.getQualityGate({ pullRequest: x.prUrl.split("/").pop() });
+      gates[x.prUrl] = data?.projectStatus?.status || null;
+    } catch {
+      gates[x.prUrl] = null; // not analysed yet, or Sonar unreachable: the report says "not reported yet"
+    }
+  }
+  return gates;
+}
+
+export async function writeMorningReport({ runsDir, runId, config, stateFile }) {
   const state = loadState(stateFile);
   const events = loadRunLog(runsDir, runId);
-  const summary = summarizeRun({ state, runId, config, events });
+  const prGates = await fetchPrGates(state, runId, config);
+  const summary = summarizeRun({ state, runId, config, events, prGates });
   const md = renderMorningReport(summary);
   const outPath = path.join(runsDir, `${runId}-morning-report.md`);
   const jsonPath = path.join(runsDir, `${runId}-summary.json`);

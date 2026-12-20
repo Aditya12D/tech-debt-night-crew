@@ -27,9 +27,11 @@ export function createSonarClient({ host, token, organization, projectKey }) {
     host,
     projectKey,
 
-    async getQualityGate() {
-      const url = `${base}/api/qualitygates/project_status?projectKey=${encodeURIComponent(projectKey)}`;
-      return getJson(url, token);
+    // Pass pullRequest to read the gate SonarCloud computed for that PR instead of main.
+    async getQualityGate({ pullRequest } = {}) {
+      const params = new URLSearchParams({ projectKey });
+      if (pullRequest) params.set("pullRequest", String(pullRequest));
+      return getJson(`${base}/api/qualitygates/project_status?${params.toString()}`, token);
     },
 
     async getOpenIssues({ page = 1, pageSize = 100 } = {}) {

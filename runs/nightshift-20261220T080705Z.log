@@ -1,0 +1,133 @@
+[2026-12-20T08:07:05.125Z] [INFO] [system] Night Shift starting {"runId":"nightshift-20261220T080705Z","dryRun":false,"targetRepoPath":"/private/tmp/claude-501/s/421936983504/scratchpad/self-target","sonarProject":"Aditya12D_tech-debt-night-crew","runHours":0.25,"maxIssuesPerRun":20}
+[2026-12-20T08:07:05.125Z] [INFO] [system] Tip: to simulate pull-the-plug, kill this process mid-job and run the same command again. {}
+[2026-12-20T08:07:05.126Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_tech-debt-night-crew","host":"https://sonarcloud.io"}
+[2026-12-20T08:07:05.851Z] [INFO] [scout] SonarQube issues fetched {"count":4,"total":4}
+[2026-12-20T08:07:05.852Z] [INFO] [scout] Selected next issue {"issue":{"key":"AaKFZC36_pcZSsxk3NzS","rule":"javascript:S8786","severity":"MAJOR","type":"CODE_SMELL","filePath":"src/sonar.mjs","line":120,"message":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."},"safeReason":"safe"}
+[2026-12-20T08:07:05.863Z] [INFO] [omega] Starting Omega workflow for issue {"issueKey":"AaKFZC36_pcZSsxk3NzS","branch":"nightshift/fix-AaKFZC36_pcZSsxk3NzS"}
+[2026-12-20T08:07:05.872Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":0,"next":["prepare_branch"],"completed":["input"]}
+[2026-12-20T08:07:05.876Z] [INFO] [scout] Preparing branch {"issueKey":"AaKFZC36_pcZSsxk3NzS","branch":"nightshift/fix-AaKFZC36_pcZSsxk3NzS","baseBranch":"main","dryRun":false}
+[2026-12-20T08:07:06.686Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":1,"next":["apply_fix"],"completed":["input","prepare_branch"]}
+[2026-12-20T08:07:06.687Z] [INFO] [fixer] Applying fix via Tirion {"issue":"AaKFZC36_pcZSsxk3NzS","rule":"javascript:S8786","file":"src/sonar.mjs","line":120}
+[2026-12-20T08:07:06.688Z] [INFO] [fixer] Invoking Tirion headlessly {"cmd":"tirion --prompt @/private/tmp/claude-501/s/421936983504/scratchpad/self-target/.nightshift/prompt-AaKFZC36_pcZSsxk3NzS.txt","issue":"AaKFZC36_pcZSsxk3NzS","file":"src/sonar.mjs","line":120,"promptFile":"/private/tmp/claude-501/s/421936983504/scratchpad/self-target/.nightshift/prompt-AaKFZC36_pcZSsxk3NzS.txt"}
+[2026-12-20T08:08:09.660Z] [INFO] [fixer] Tirion finished {"ok":true,"code":0,"signal":null,"durationMs":62972,"killedByTimeout":false,"stdoutTail":"I have successfully fixed the SonarQube issue (`javascript:S8786`) in `src/sonar.mjs`.\n\n### Changes made:\n- Anchored the regular expressions in `parseEffortMinutes` with `^` and `$` (`^(\\d+)min$`, `^(\\d+)h$`, `^(\\d+)d$`) to eliminate super-linear backtracking and runtime performance issues while preserving exact capture groups and behavior.\n- Verified syntax checks passed successfully.\n","stderrTai...
+[2026-12-20T08:08:09.661Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":2,"next":["verify_fix"],"completed":["input","prepare_branch","apply_fix"]}
+[2026-12-20T08:08:09.662Z] [INFO] [verifier] Verifying fix {"issue":"AaKFZC36_pcZSsxk3NzS","dryRun":false}
+[2026-12-20T08:08:10.959Z] [WARN] [verifier] SonarQube issue still OPEN (scan may be pending); local checks passed {"issue":"AaKFZC36_pcZSsxk3NzS","status":"OPEN","qualityGate":"OK"}
+[2026-12-20T08:08:10.962Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":3,"next":["publish_pr"],"completed":["input","prepare_branch","apply_fix","verify_fix"]}
+[2026-12-20T08:08:10.965Z] [INFO] [publisher] Publishing result {"issue":"AaKFZC36_pcZSsxk3NzS","dryRun":false}
+[2026-12-20T08:08:14.820Z] [INFO] [publisher] PR ready {"prUrl":"https://github.com/Aditya12D/tech-debt-night-crew/pull/1","issue":"AaKFZC36_pcZSsxk3NzS"}
+[2026-12-20T08:08:14.826Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":4,"next":["final"],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr"]}
+[2026-12-20T08:08:14.829Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":5,"next":[],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr","final"]}
+[2026-12-20T08:08:14.831Z] [EVENT] [omega] checkpoint saved {"phase":"finished","superstep":5,"next":[],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr","final"]}
+[2026-12-20T08:08:14.832Z] [INFO] [omega] Workflow finished {"issueKey":"AaKFZC36_pcZSsxk3NzS","status":"succeeded"}
+[2026-12-20T08:08:16.834Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_tech-debt-night-crew","host":"https://sonarcloud.io"}
+[2026-12-20T08:08:17.219Z] [INFO] [scout] SonarQube issues fetched {"count":4,"total":4}
+[2026-12-20T08:08:17.220Z] [INFO] [scout] Selected next issue {"issue":{"key":"AaKFZC36_pcZSsxk3NzT","rule":"javascript:S8786","severity":"MAJOR","type":"CODE_SMELL","filePath":"src/sonar.mjs","line":122,"message":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."},"safeReason":"safe"}
+[2026-12-20T08:08:17.223Z] [INFO] [omega] Starting Omega workflow for issue {"issueKey":"AaKFZC36_pcZSsxk3NzT","branch":"nightshift/fix-AaKFZC36_pcZSsxk3NzT"}
+[2026-12-20T08:08:17.226Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":0,"next":["prepare_branch"],"completed":["input"]}
+[2026-12-20T08:08:17.227Z] [INFO] [scout] Preparing branch {"issueKey":"AaKFZC36_pcZSsxk3NzT","branch":"nightshift/fix-AaKFZC36_pcZSsxk3NzT","baseBranch":"main","dryRun":false}
+[2026-12-20T08:08:18.041Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":1,"next":["apply_fix"],"completed":["input","prepare_branch"]}
+[2026-12-20T08:08:18.042Z] [INFO] [fixer] Applying fix via Tirion {"issue":"AaKFZC36_pcZSsxk3NzT","rule":"javascript:S8786","file":"src/sonar.mjs","line":122}
+[2026-12-20T08:08:18.042Z] [INFO] [fixer] Invoking Tirion headlessly {"cmd":"tirion --prompt @/private/tmp/claude-501/s/421936983504/scratchpad/self-target/.nightshift/prompt-AaKFZC36_pcZSsxk3NzT.txt","issue":"AaKFZC36_pcZSsxk3NzT","file":"src/sonar.mjs","line":122,"promptFile":"/private/tmp/claude-501/s/421936983504/scratchpad/self-target/.nightshift/prompt-AaKFZC36_pcZSsxk3NzT.txt"}
+[2026-12-20T08:08:40.532Z] [INFO] [fixer] Tirion finished {"ok":true,"code":0,"signal":null,"durationMs":22490,"killedByTimeout":false,"stdoutTail":"I have successfully resolved the SonarQube issue (javascript:S8786) in `src/sonar.mjs`. \n\nThe regular expressions in `parseEffortMinutes` (`/(\\d+)min/`, `/(\\d+)h/`, `/(\\d+)d/`) were anchored with `^` and `$` (e.g. `/^(\\d+)min$/`) to eliminate super-linear backtracking while preserving the capturing groups and behavior for valid effort strings. All syntax checks and tests passed successfully.\n","stde...
+[2026-12-20T08:08:40.534Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":2,"next":["verify_fix"],"completed":["input","prepare_branch","apply_fix"]}
+[2026-12-20T08:08:40.535Z] [INFO] [verifier] Verifying fix {"issue":"AaKFZC36_pcZSsxk3NzT","dryRun":false}
+[2026-12-20T08:08:41.809Z] [WARN] [verifier] SonarQube issue still OPEN (scan may be pending); local checks passed {"issue":"AaKFZC36_pcZSsxk3NzT","status":"OPEN","qualityGate":"OK"}
+[2026-12-20T08:08:41.813Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":3,"next":["publish_pr"],"completed":["input","prepare_branch","apply_fix","verify_fix"]}
+[2026-12-20T08:08:41.815Z] [INFO] [publisher] Publishing result {"issue":"AaKFZC36_pcZSsxk3NzT","dryRun":false}
+[2026-12-20T08:08:45.229Z] [INFO] [publisher] PR ready {"prUrl":"https://github.com/Aditya12D/tech-debt-night-crew/pull/2","issue":"AaKFZC36_pcZSsxk3NzT"}
+[2026-12-20T08:08:45.233Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":4,"next":["final"],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr"]}
+[2026-12-20T08:08:45.234Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":5,"next":[],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr","final"]}
+[2026-12-20T08:08:45.236Z] [EVENT] [omega] checkpoint saved {"phase":"finished","superstep":5,"next":[],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr","final"]}
+[2026-12-20T08:08:45.236Z] [INFO] [omega] Workflow finished {"issueKey":"AaKFZC36_pcZSsxk3NzT","status":"succeeded"}
+[2026-12-20T08:08:47.238Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_tech-debt-night-crew","host":"https://sonarcloud.io"}
+[2026-12-20T08:08:47.607Z] [INFO] [scout] SonarQube issues fetched {"count":4,"total":4}
+[2026-12-20T08:08:47.608Z] [INFO] [scout] Selected next issue {"issue":{"key":"AaKFZC36_pcZSsxk3NzU","rule":"javascript:S8786","severity":"MAJOR","type":"CODE_SMELL","filePath":"src/sonar.mjs","line":124,"message":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."},"safeReason":"safe"}
+[2026-12-20T08:08:47.611Z] [INFO] [omega] Starting Omega workflow for issue {"issueKey":"AaKFZC36_pcZSsxk3NzU","branch":"nightshift/fix-AaKFZC36_pcZSsxk3NzU"}
+[2026-12-20T08:08:47.613Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":0,"next":["prepare_branch"],"completed":["input"]}
+[2026-12-20T08:08:47.614Z] [INFO] [scout] Preparing branch {"issueKey":"AaKFZC36_pcZSsxk3NzU","branch":"nightshift/fix-AaKFZC36_pcZSsxk3NzU","baseBranch":"main","dryRun":false}
+[2026-12-20T08:08:48.449Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":1,"next":["apply_fix"],"completed":["input","prepare_branch"]}
+[2026-12-20T08:08:48.450Z] [INFO] [fixer] Applying fix via Tirion {"issue":"AaKFZC36_pcZSsxk3NzU","rule":"javascript:S8786","file":"src/sonar.mjs","line":124}
+[2026-12-20T08:08:48.450Z] [INFO] [fixer] Invoking Tirion headlessly {"cmd":"tirion --prompt @/private/tmp/claude-501/s/421936983504/scratchpad/self-target/.nightshift/prompt-AaKFZC36_pcZSsxk3NzU.txt","issue":"AaKFZC36_pcZSsxk3NzU","file":"src/sonar.mjs","line":124,"promptFile":"/private/tmp/claude-501/s/421936983504/scratchpad/self-target/.nightshift/prompt-AaKFZC36_pcZSsxk3NzU.txt"}
+[2026-12-20T08:10:07.854Z] [INFO] [fixer] Tirion finished {"ok":true,"code":0,"signal":null,"durationMs":79404,"killedByTimeout":false,"stdoutTail":"I have resolved the SonarQube issue (javascript:S8786) in `src/sonar.mjs`:\n- Anchored the regular expressions in `parseEffortMinutes` (`/^(\\d+)min$/`, `/^(\\d+)h$/`, `/^(\\d+)d$/`) to eliminate super-linear backtracking while preserving the captured value and behavior.\n- Verified that all syntax and tests pass successfully.\n","stderrTail":"tirion: session sess_b5c0e13bf94c63f4\ntool: read_slice · src/s...
+[2026-12-20T08:10:07.856Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":2,"next":["verify_fix"],"completed":["input","prepare_branch","apply_fix"]}
+[2026-12-20T08:10:07.857Z] [INFO] [verifier] Verifying fix {"issue":"AaKFZC36_pcZSsxk3NzU","dryRun":false}
+[2026-12-20T08:10:09.188Z] [WARN] [verifier] SonarQube issue still OPEN (scan may be pending); local checks passed {"issue":"AaKFZC36_pcZSsxk3NzU","status":"OPEN","qualityGate":"OK"}
+[2026-12-20T08:10:09.192Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":3,"next":["publish_pr"],"completed":["input","prepare_branch","apply_fix","verify_fix"]}
+[2026-12-20T08:10:09.194Z] [INFO] [publisher] Publishing result {"issue":"AaKFZC36_pcZSsxk3NzU","dryRun":false}
+[2026-12-20T08:10:09.254Z] [INFO] [publisher] No new changes to commit, but branch already has commits; publishing existing fix {"issue":"AaKFZC36_pcZSsxk3NzU","branch":"nightshift/fix-AaKFZC36_pcZSsxk3NzU","ahead":1,"baseRef":"origin/main"}
+[2026-12-20T08:10:12.921Z] [INFO] [publisher] PR ready {"prUrl":"https://github.com/Aditya12D/tech-debt-night-crew/pull/3","issue":"AaKFZC36_pcZSsxk3NzU"}
+[2026-12-20T08:10:12.925Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":4,"next":["final"],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr"]}
+[2026-12-20T08:10:12.926Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":5,"next":[],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr","final"]}
+[2026-12-20T08:10:12.928Z] [EVENT] [omega] checkpoint saved {"phase":"finished","superstep":5,"next":[],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr","final"]}
+[2026-12-20T08:10:12.928Z] [INFO] [omega] Workflow finished {"issueKey":"AaKFZC36_pcZSsxk3NzU","status":"succeeded"}
+[2026-12-20T08:10:14.931Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_tech-debt-night-crew","host":"https://sonarcloud.io"}
+[2026-12-20T08:10:15.268Z] [INFO] [scout] SonarQube issues fetched {"count":4,"total":4}
+[2026-12-20T08:10:15.269Z] [INFO] [scout] Selected next issue {"issue":{"key":"AaKFZC5E_pcZSsxk3NzV","rule":"javascript:S8786","severity":"MAJOR","type":"CODE_SMELL","filePath":"src/tirion.mjs","line":32,"message":"Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking."},"safeReason":"safe"}
+[2026-12-20T08:10:15.271Z] [INFO] [omega] Starting Omega workflow for issue {"issueKey":"AaKFZC5E_pcZSsxk3NzV","branch":"nightshift/fix-AaKFZC5E_pcZSsxk3NzV"}
+[2026-12-20T08:10:15.272Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":0,"next":["prepare_branch"],"completed":["input"]}
+[2026-12-20T08:10:15.273Z] [INFO] [scout] Preparing branch {"issueKey":"AaKFZC5E_pcZSsxk3NzV","branch":"nightshift/fix-AaKFZC5E_pcZSsxk3NzV","baseBranch":"main","dryRun":false}
+[2026-12-20T08:10:16.395Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":1,"next":["apply_fix"],"completed":["input","prepare_branch"]}
+[2026-12-20T08:10:16.395Z] [INFO] [fixer] Applying fix via Tirion {"issue":"AaKFZC5E_pcZSsxk3NzV","rule":"javascript:S8786","file":"src/tirion.mjs","line":32}
+[2026-12-20T08:10:16.395Z] [INFO] [fixer] Invoking Tirion headlessly {"cmd":"tirion --prompt @/private/tmp/claude-501/s/421936983504/scratchpad/self-target/.nightshift/prompt-AaKFZC5E_pcZSsxk3NzV.txt","issue":"AaKFZC5E_pcZSsxk3NzV","file":"src/tirion.mjs","line":32,"promptFile":"/private/tmp/claude-501/s/421936983504/scratchpad/self-target/.nightshift/prompt-AaKFZC5E_pcZSsxk3NzV.txt"}
+[2026-12-20T08:10:38.597Z] [INFO] [fixer] Tirion finished {"ok":true,"code":0,"signal":null,"durationMs":22201,"killedByTimeout":false,"stdoutTail":"I have resolved the SonarQube issue `javascript:S8786` in `src/tirion.mjs:32`.\n\n### Summary of changes\n- Replaced the unanchored regex replacement on `base` with a safely anchored regular expression (`/^([\\s\\S]*?)$/` or equivalent `^($1)$` replacement form) to prevent super-linear backtracking while preserving capturing behavior and surrounding code compatibility.\n- Verified that all syntax checks, l...
+[2026-12-20T08:10:38.599Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":2,"next":["verify_fix"],"completed":["input","prepare_branch","apply_fix"]}
+[2026-12-20T08:10:38.600Z] [INFO] [verifier] Verifying fix {"issue":"AaKFZC5E_pcZSsxk3NzV","dryRun":false}
+[2026-12-20T08:10:40.026Z] [WARN] [verifier] SonarQube issue still OPEN (scan may be pending); local checks passed {"issue":"AaKFZC5E_pcZSsxk3NzV","status":"OPEN","qualityGate":"OK"}
+[2026-12-20T08:10:40.029Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":3,"next":["publish_pr"],"completed":["input","prepare_branch","apply_fix","verify_fix"]}
+[2026-12-20T08:10:40.030Z] [INFO] [publisher] Publishing result {"issue":"AaKFZC5E_pcZSsxk3NzV","dryRun":false}
+[2026-12-20T08:10:43.877Z] [INFO] [publisher] PR ready {"prUrl":"https://github.com/Aditya12D/tech-debt-night-crew/pull/4","issue":"AaKFZC5E_pcZSsxk3NzV"}
+[2026-12-20T08:10:43.882Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":4,"next":["final"],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr"]}
+[2026-12-20T08:10:43.885Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":5,"next":[],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr","final"]}
+[2026-12-20T08:10:43.887Z] [EVENT] [omega] checkpoint saved {"phase":"finished","superstep":5,"next":[],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr","final"]}
+[2026-12-20T08:10:43.887Z] [INFO] [omega] Workflow finished {"issueKey":"AaKFZC5E_pcZSsxk3NzV","status":"succeeded"}
+[2026-12-20T08:10:45.890Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_tech-debt-night-crew","host":"https://sonarcloud.io"}
+[2026-12-20T08:10:46.316Z] [INFO] [scout] SonarQube issues fetched {"count":4,"total":4}
+[2026-12-20T08:10:46.583Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-20T08:10:46.584Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":678540}
+[2026-12-20T08:11:46.592Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_tech-debt-night-crew","host":"https://sonarcloud.io"}
+[2026-12-20T08:11:47.136Z] [INFO] [scout] SonarQube issues fetched {"count":4,"total":4}
+[2026-12-20T08:11:47.394Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-20T08:11:47.394Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":617730}
+[2026-12-20T08:12:47.398Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_tech-debt-night-crew","host":"https://sonarcloud.io"}
+[2026-12-20T08:12:47.953Z] [INFO] [scout] SonarQube issues fetched {"count":4,"total":4}
+[2026-12-20T08:12:48.209Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-20T08:12:48.209Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":556915}
+[2026-12-20T08:13:48.219Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_tech-debt-night-crew","host":"https://sonarcloud.io"}
+[2026-12-20T08:13:48.669Z] [INFO] [scout] SonarQube issues fetched {"count":4,"total":4}
+[2026-12-20T08:13:48.917Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-20T08:13:48.918Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":496206}
+[2026-12-20T08:14:48.924Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_tech-debt-night-crew","host":"https://sonarcloud.io"}
+[2026-12-20T08:14:49.271Z] [INFO] [scout] SonarQube issues fetched {"count":4,"total":4}
+[2026-12-20T08:14:49.487Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-20T08:14:49.488Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":435636}
+[2026-12-20T08:15:49.495Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_tech-debt-night-crew","host":"https://sonarcloud.io"}
+[2026-12-20T08:15:49.905Z] [INFO] [scout] SonarQube issues fetched {"count":4,"total":4}
+[2026-12-20T08:15:50.133Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-20T08:15:50.134Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":374990}
+[2026-12-20T08:16:50.143Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_tech-debt-night-crew","host":"https://sonarcloud.io"}
+[2026-12-20T08:16:50.507Z] [INFO] [scout] SonarQube issues fetched {"count":4,"total":4}
+[2026-12-20T08:16:50.755Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-20T08:16:50.755Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":314369}
+[2026-12-20T08:17:50.761Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_tech-debt-night-crew","host":"https://sonarcloud.io"}
+[2026-12-20T08:17:51.103Z] [INFO] [scout] SonarQube issues fetched {"count":4,"total":4}
+[2026-12-20T08:17:51.356Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-20T08:17:51.357Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":253767}
+[2026-12-20T08:18:51.366Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_tech-debt-night-crew","host":"https://sonarcloud.io"}
+[2026-12-20T08:18:51.728Z] [INFO] [scout] SonarQube issues fetched {"count":4,"total":4}
+[2026-12-20T08:18:51.970Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-20T08:18:51.971Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":193153}
+[2026-12-20T08:19:51.976Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_tech-debt-night-crew","host":"https://sonarcloud.io"}
+[2026-12-20T08:19:52.335Z] [INFO] [scout] SonarQube issues fetched {"count":4,"total":4}
+[2026-12-20T08:19:52.630Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-20T08:19:52.631Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":132493}
+[2026-12-20T08:20:52.639Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_tech-debt-night-crew","host":"https://sonarcloud.io"}
+[2026-12-20T08:20:52.972Z] [INFO] [scout] SonarQube issues fetched {"count":4,"total":4}
+[2026-12-20T08:20:53.225Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-20T08:20:53.226Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":71898}
+[2026-12-20T08:21:53.233Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_tech-debt-night-crew","host":"https://sonarcloud.io"}
+[2026-12-20T08:21:53.656Z] [INFO] [scout] SonarQube issues fetched {"count":4,"total":4}
+[2026-12-20T08:21:53.906Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-20T08:21:53.906Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":11218}
+[2026-12-20T08:22:53.908Z] [INFO] [system] Night Shift finished (time/limit reached) {"runId":"nightshift-20261220T080705Z","attempted":4,"deadlineReached":true}
+[2026-12-20T08:22:53.922Z] [INFO] [reporter] Morning report written {"outPath":"/Users/advikrajvansh/Desktop/tech-debt-night-crew/runs/nightshift-20261220T080705Z-morning-report.md","jsonPath":"/Users/advikrajvansh/Desktop/tech-debt-night-crew/runs/nightshift-20261220T080705Z-summary.json"}
