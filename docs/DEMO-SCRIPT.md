@@ -85,6 +85,19 @@ submission project's gate, also **Passed**.
 *(If the PRs aren't merged before recording, say instead: "We review and merge in the
 morning; SonarQube scanned every fix and the quality gate stays green.")*
 
+## Scene 6b · The crew fixes itself (added 20 Dec, final cut 2:57)
+
+**Screen:** the four PRs the crew opened on this repo (`runs/nightshift-20261220T080705Z.*`),
+each with tests ✓; SonarCloud ✓ on #1–#3 and ✕ on #4. Then that shift's morning report:
+the headline, "What went wrong" and "Do not merge PR #4". Then the outcome: #1 and #4 merged
+after review, #2 and #3 closed as duplicates, SonarCloud 0 open issues.
+
+**Voiceover:**
+> Then we pointed the crew at its own repo. SonarQube found four slow regular expressions in
+> our code, and Tirion opened four pull requests. All four passed the tests. SonarQube failed
+> one. So the morning report now checks every pull request, and here it says: do not merge.
+> In review we fixed it, closed two duplicates and merged the rest. Zero open issues.
+
 ## Scene 7 · 2:35–2:50 · Why a team would leave it running
 
 **Screen:** title card, one line at a time:
