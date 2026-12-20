@@ -49,7 +49,7 @@ async function main() {
       console.error("No run found. Run the crew first.");
       process.exit(1);
     }
-    const { outPath, jsonPath, md } = writeMorningReport({ runsDir: config.paths.runsDir, runId, config, stateFile: config.paths.stateFile });
+    const { outPath, jsonPath, md } = await writeMorningReport({ runsDir: config.paths.runsDir, runId, config, stateFile: config.paths.stateFile });
     printReportToConsole(md);
     console.log(`\nReport written to:\n- ${outPath}\n- ${jsonPath}`);
     return;
@@ -143,7 +143,7 @@ async function runCrew(config) {
   });
   saveState(config.paths.stateFile, { ...loadState(config.paths.stateFile), shift: null });
 
-  const { outPath, jsonPath, md } = writeMorningReport({
+  const { outPath, jsonPath, md } = await writeMorningReport({
     runsDir: config.paths.runsDir,
     runId,
     config,
