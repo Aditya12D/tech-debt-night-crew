@@ -28,8 +28,9 @@ export async function runTirionFix({ tirionCmd, cwd, issue, dryRun, logger, time
 
   // Prefer --prompt @file form for robust quoting. Allow tirionCmd to be just "tirion" or include flags.
   let base = (tirionCmd || "tirion").trim();
-  // Be forgiving if someone set TIRION_CMD="tirion --prompt"
-  base = base.replace(/\s+--prompt\s*$/i, "").trim();
+  // Be forgiving if someone set TIRION_CMD="tirion --prompt". base is trimmed, and a fixed-length
+  // pattern cannot backtrack (S8786); the trim drops any extra spaces before the flag.
+  base = base.replace(/\s--prompt$/i, "").trim();
   const cmd = `${base} --prompt @${quotePath(promptFile)}`;
   logger.info("fixer", "Invoking Tirion headlessly", { cmd, issue: issue.key, file: issue.filePath, line: issue.line, promptFile });
 
