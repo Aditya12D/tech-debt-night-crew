@@ -1,6 +1,9 @@
 // Checks the morning report says what happened, owns up to warnings, and links only real files.
 // Run: node test/report.test.mjs
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { summarizeRun, renderMorningReport, writeMorningReport } from "../src/report.mjs";
 
 const runId = "nightshift-test";
@@ -69,7 +72,7 @@ async function testWebhook() {
       run: { dryRun: false },
     };
     await writeMorningReport({
-      runsDir: config.paths?.runsDir || "runs",
+      runsDir: fs.mkdtempSync(path.join(os.tmpdir(), "nightshift-webhook-")), // never write into the evidence folder
       runId: "webhook-test-run",
       config: webhookConfig,
       stateFile: "nonexistent.json",

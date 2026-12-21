@@ -240,6 +240,7 @@ export async function writeMorningReport({ runsDir, runId, config, stateFile }) 
       const res = await fetch(config.reportWebhookUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(10_000), // a hung webhook must not hold up the end of the shift
         body: JSON.stringify({ text: msg, content: msg }),
       });
       if (!res.ok) {
