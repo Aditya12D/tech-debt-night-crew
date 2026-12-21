@@ -232,6 +232,25 @@ export async function writeMorningReport({ runsDir, runId, config, stateFile }) 
   fs.mkdirSync(runsDir, { recursive: true });
   fs.writeFileSync(outPath, md, "utf8");
   fs.writeFileSync(jsonPath, JSON.stringify(summary, null, 2), "utf8");
+
+  if (config?.reportWebhookUrl && !config?.run?.dryRun) {
+    const headlineText = headline(summary);
+    const msg = `${headlineText} Report file: ${outPath}`;
+    try {
+      const res = await fetch(config.reportWebhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: msg, content: msg }),
+      });
+      if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        console.warn(`[REPORT_WEBHOOK] Failed to POST report webhook (${res.status} ${res.statusText}): ${text}`);
+      }
+    } catch (err) {
+      console.warn(`[REPORT_WEBHOOK] Error posting report webhook: ${String(err?.message || err)}`);
+    }
+  }
+
   return { outPath, jsonPath, summary, md };
 }
 

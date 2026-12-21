@@ -76,6 +76,7 @@ The hackathon rules ask for every AI tool to be listed. Tirion is the main one.
 - A **public GitHub repo** to clean (the target repo) with SonarQube Cloud connected
 - SonarQube Cloud token + project key
 - GitHub token (to open PRs)
+- Optional `REPORT_WEBHOOK_URL` (Slack/Discord webhook for morning reports)
 - A free [Google AI Studio](https://aistudio.google.com/app/apikey) API key for Tirion (recommended; no paid API needed)
 
 ## Setup
