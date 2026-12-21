@@ -243,12 +243,11 @@ export async function writeMorningReport({ runsDir, runId, config, stateFile }) 
         signal: AbortSignal.timeout(10_000), // a hung webhook must not hold up the end of the shift
         body: JSON.stringify({ text: msg, content: msg }),
       });
-      if (!res.ok) {
-        const text = await res.text().catch(() => "");
-        console.warn(`[REPORT_WEBHOOK] Failed to POST report webhook (${res.status} ${res.statusText}): ${text}`);
-      }
+      // Log only the status code: the response body and reason phrase come from a remote server and
+      // could forge log lines (SonarCloud S5145 caught this on the first version).
+      if (!res.ok) console.warn(`[REPORT_WEBHOOK] Webhook answered HTTP ${Number(res.status)}; report not delivered`);
     } catch (err) {
-      console.warn(`[REPORT_WEBHOOK] Error posting report webhook: ${String(err?.message || err)}`);
+      console.warn(`[REPORT_WEBHOOK] Could not reach the webhook (${err?.name || "Error"}); report not delivered`);
     }
   }
 
