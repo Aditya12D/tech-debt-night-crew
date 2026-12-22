@@ -14,85 +14,48 @@ export function loadRunLog(runsDir, runId) {
   return events;
 }
 
+// A gate fetched now beats the one stored when the PR opened (SonarCloud may have finished since).
+function effectiveGate(x, prGates) {
+  const live = x.prUrl ? prGates[x.prUrl] : null;
+  return live ?? x.prGate ?? null;
+}
+
+// SonarCloud failing a PR makes it a failure, whatever status the crew stored at the time.
+const isGateFailure = (x) => x.status === "gate-failed" || (x.status === "fixed" && x.prGate === "ERROR");
+const isFix = (x) => (x.status === "fixed" || x.status === "dry-run-fixed") && !isGateFailure(x);
+
+// Later PRs with the same diff as an earlier one (same patch id) point at that earlier PR.
+function markDuplicates(items) {
+  const firstByPatch = new Map();
+  return items.map((x) => {
+    if (!x.patchId || !x.prUrl) return x;
+    const first = firstByPatch.get(x.patchId);
+    if (!first) {
+      firstByPatch.set(x.patchId, x.prUrl);
+      return x;
+    }
+    return first === x.prUrl ? x : { ...x, duplicateOf: first };
+  });
+}
+
 export function summarizeRun({ state, runId, config, events = [], prGates = {} }) {
-  const completed = Object.entries(state.completed || {}).map(([key, v]) => ({ key, ...v }));
-  const fixed = completed.filter((x) => x.status === "fixed" || x.status === "dry-run-fixed");
-  const gateFailedRecords = completed.filter((x) => x.status === "gate-failed");
-  const coveredRecords = completed.filter((x) => x.status === "covered");
+  const completed = Object.entries(state.completed || {})
+    .map(([key, v]) => ({ key, ...v }))
+    .map((x) => ({ ...x, prGate: effectiveGate(x, prGates) }));
+  const fixed = completed.filter(isFix);
+  const gateFailed = completed.filter(isGateFailure);
+  const covered = completed.filter((x) => x.status === "covered");
   const needsHuman = completed.filter((x) => x.status === "needs-human");
   const failed = completed.filter((x) => x.status === "failed");
 
-  // Compute effective gate for records and determine duplicateOf among this run's fixed + gateFailed items
-  const enrichRecord = (x) => {
-    const effectivePrGate = (x.prUrl && prGates[x.prUrl] !== null && prGates[x.prUrl] !== undefined)
-      ? prGates[x.prUrl]
-      : (x.prGate || null);
-    return { ...x, prGate: effectivePrGate };
-  };
-
-  const allCompletedEnriched = completed.map(enrichRecord);
-  const lastRunFixedRaw = fixed.filter((x) => x.runId === runId).map(enrichRecord);
-  const lastRunGateFailedRaw = gateFailedRecords.filter((x) => x.runId === runId).map(enrichRecord);
-  const lastRunCovered = coveredRecords.filter((x) => x.runId === runId).map(enrichRecord);
-  const lastRunNeedsHuman = needsHuman.filter((x) => x.runId === runId);
-  const lastRunFailed = failed.filter((x) => x.runId === runId);
-
-  // A record with status "gate-failed", OR status "fixed" whose effective gate is "ERROR", goes in thisRun.gateFailed, and NOT in thisRun.fixed.
-  const lastRunFixed = [];
-  const lastRunGateFailed = [];
-  for (const x of lastRunFixedRaw) {
-    if (x.prGate === "ERROR") {
-      lastRunGateFailed.push(x);
-    } else {
-      lastRunFixed.push(x);
-    }
-  }
-  for (const x of lastRunGateFailedRaw) {
-    lastRunGateFailed.push(x);
-  }
-
-  // Duplicates: among this run's fixed + gateFailed items, if two or more share the same non-empty patchId,
-  // every item after the first (in the order they appear in state.completed) gets duplicateOf = the first item's prUrl.
-  const runItemsOrder = [];
-  for (const [key, v] of Object.entries(state.completed || {})) {
-    if (v.runId === runId && (v.status === "fixed" || v.status === "dry-run-fixed" || v.status === "gate-failed")) {
-      runItemsOrder.push(key);
-    }
-  }
-
-  const patchIdToFirstPrUrl = new Map();
-  const duplicateMap = new Map();
-
-  for (const key of runItemsOrder) {
-    const item = allCompletedEnriched.find((x) => x.key === key);
-    if (!item) continue;
-    const isThisRunFixedOrGateFailed = lastRunFixed.some((x) => x.key === key) || lastRunGateFailed.some((x) => x.key === key);
-    if (!isThisRunFixedOrGateFailed) continue;
-
-    const pid = item.patchId;
-    if (pid && typeof pid === "string" && pid.trim() !== "") {
-      if (!patchIdToFirstPrUrl.has(pid)) {
-        if (item.prUrl) {
-          patchIdToFirstPrUrl.set(pid, item.prUrl);
-        }
-      } else {
-        const firstPr = patchIdToFirstPrUrl.get(pid);
-        if (firstPr && item.prUrl && item.prUrl !== firstPr) {
-          duplicateMap.set(item.key, firstPr);
-        }
-      }
-    }
-  }
-
-  const applyDuplicate = (item) => {
-    if (duplicateMap.has(item.key)) {
-      return { ...item, duplicateOf: duplicateMap.get(item.key) };
-    }
-    return item;
-  };
-
-  const finalLastRunFixed = lastRunFixed.map(applyDuplicate);
-  const finalLastRunGateFailed = lastRunGateFailed.map(applyDuplicate);
+  const inRun = (x) => x.runId === runId;
+  // In state order, so the first PR with a given diff is the one to keep.
+  const runPrs = markDuplicates(completed.filter((x) => inRun(x) && (isFix(x) || isGateFailure(x))));
+  const lastRunFixed = runPrs.filter(isFix);
+  const lastRunGateFailed = runPrs.filter(isGateFailure);
+  const lastRunCovered = covered.filter(inRun);
+  const lastRunNeedsHuman = needsHuman.filter(inRun);
+  const lastRunFailed = failed.filter(inRun);
 
   // Shift telemetry derived from the actual run log (not guessed from state).
   const timed = events.filter((e) => e.ts).map((e) => Date.parse(e.ts)).filter((n) => Number.isFinite(n));
@@ -120,16 +83,6 @@ export function summarizeRun({ state, runId, config, events = [], prGates = {} }
     problemMap.set(k, p);
   }
 
-  const allFixedCount = fixed.filter((x) => {
-    const eff = (x.prUrl && prGates[x.prUrl] !== null && prGates[x.prUrl] !== undefined) ? prGates[x.prUrl] : (x.prGate || null);
-    return eff !== "ERROR";
-  }).length;
-  const allGateFailedCount = gateFailedRecords.length + fixed.filter((x) => {
-    const eff = (x.prUrl && prGates[x.prUrl] !== null && prGates[x.prUrl] !== undefined) ? prGates[x.prUrl] : (x.prGate || null);
-    return eff === "ERROR";
-  }).length;
-  const allFailedCount = failed.length + allGateFailedCount;
-
   return {
     runId,
     generatedAt: new Date().toISOString(),
@@ -139,14 +92,14 @@ export function summarizeRun({ state, runId, config, events = [], prGates = {} }
       sonarProject: config.sonar.projectKey,
     },
     totals: {
-      fixed: allFixedCount,
+      fixed: fixed.length,
       needsHuman: needsHuman.length,
-      failed: allFailedCount,
-      covered: coveredRecords.length,
+      failed: failed.length + gateFailed.length,
+      covered: covered.length,
     },
     thisRun: {
-      fixed: finalLastRunFixed,
-      gateFailed: finalLastRunGateFailed,
+      fixed: lastRunFixed,
+      gateFailed: lastRunGateFailed,
       covered: lastRunCovered,
       needsHuman: lastRunNeedsHuman,
       failed: lastRunFailed,
@@ -294,7 +247,7 @@ export function headline(summary) {
   const t = summary.thisRun;
   const failed = (t.failed || []).length;
   const gateFailed = (t.gateFailed || []).length;
-  const prs = t.fixed.filter((x) => x.prUrl).length;
+  const prs = [...t.fixed, ...(t.gateFailed || [])].filter((x) => x.prUrl).length;
   const bits = [`fixed ${count(t.fixed.length, "issue")}`];
   if (prs) bits.push(`left ${count(prs, "PR")} for your review`);
   if (t.needsHuman.length) bits.push(`flagged ${t.needsHuman.length} for you`);
