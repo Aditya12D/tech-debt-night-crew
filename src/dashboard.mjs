@@ -153,8 +153,9 @@ function timelineSvg(tl) {
   for (const r of tl.restarts) {
     const x1 = x(r.from);
     const w = Math.max(3, x(r.to) - x1);
-    out.push(`<rect x="${x1}" y="${top - 6}" width="${w}" height="${lanes.length * laneH + 4}" class="plug"><title>Plug pulled at ${fmtHM(r.from)} UTC, crew back ${fmtGap(r.to - r.from)} later</title></rect>`,
-      `<text x="${x1 + w + 4}" y="${top + 2}" class="plugtxt">plug pulled · back in ${fmtGap(r.to - r.from)}</text>`);
+    // The log is silent while Tirion works, so the kill lies somewhere in this gap: say what we know.
+    out.push(`<rect x="${x1}" y="${top - 6}" width="${w}" height="${lanes.length * laneH + 4}" class="plug"><title>Last log line at ${fmtHM(r.from)} UTC; the plug was pulled after it and the crew restarted ${fmtGap(r.to - r.from)} after it</title></rect>`,
+      `<text x="${x1 + w + 4}" y="${top + 2}" class="plugtxt">plug pulled · restarted ${fmtGap(r.to - r.from)} after the last log line</text>`);
   }
   for (const m of tl.marks) {
     const y = top + lanes.findIndex((l) => l.id === m.lane) * laneH + 15;
