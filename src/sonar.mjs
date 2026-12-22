@@ -34,6 +34,14 @@ export function createSonarClient({ host, token, organization, projectKey }) {
       return getJson(`${base}/api/qualitygates/project_status?${params.toString()}`, token);
     },
 
+    // SonarCloud's latest analysis of one PR: { status: { qualityGateStatus }, commit: { sha } },
+    // or null if it has not analysed that PR yet.
+    async getPullRequestAnalysis(number) {
+      const params = new URLSearchParams({ project: projectKey });
+      const data = await getJson(`${base}/api/project_pull_requests/list?${params.toString()}`, token);
+      return (data.pullRequests || []).find((pr) => String(pr.key) === String(number)) || null;
+    },
+
     async getOpenIssues({ page = 1, pageSize = 100 } = {}) {
       // Fetch open, unresolved issues. We keep the query narrow & safe.
       const params = new URLSearchParams({

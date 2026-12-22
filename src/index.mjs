@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { loadConfig, assertRunnableConfig } from "./config.mjs";
 import { createLogger, makeRunId } from "./log.mjs";
-import { loadState, saveState, newJob, isDone, stepJob, failJob, markIssue, clearActiveJob } from "./state.mjs";
+import { loadState, saveState, newJob, isDone, stepJob, failJob, markIssue, clearActiveJob, findCoveringFix } from "./state.mjs";
 import { createSonarClient, isSafeIssue, normalizeIssue } from "./sonar.mjs";
 import { createCrew, readOmegaCheckpoint, clearOmegaCheckpoint } from "./crew.mjs";
 import { writeMorningReport, printReportToConsole } from "./report.mjs";
@@ -275,6 +275,20 @@ async function pickNextIssue({ config, logger, stateRef, attemptedThisRun = new 
     const safe = isSafeIssue(raw);
     if (!safe.safe) {
       logger.info("scout", "Skipping issue (not safe/eligible)", { issueKey: issue.key, rule: issue.rule, reason: safe.reason });
+      continue;
+    }
+    const cover = findCoveringFix(stateRef.state, issue);
+    if (cover) {
+      // An open crew PR already rewrote this line (a real run made three PRs from one fix).
+      // Sonar still shows the issue until that PR merges; asking Tirion again only makes a duplicate.
+      logger.info("scout", "Skipping issue: an earlier crew PR already changed this line", { issueKey: issue.key, coveredBy: cover.prUrl, coveredIssue: cover.key });
+      stateRef.state.completed[issue.key] = {
+        status: "covered", runId: stateRef.state.lastRunId, coveredBy: cover.prUrl, coveredIssue: cover.key,
+        reason: `line ${issue.line} of ${issue.filePath} was already changed by ${cover.prUrl || cover.key}`,
+        resolvedAt: new Date().toISOString(),
+      };
+      stateRef.state.stats.covered = (stateRef.state.stats.covered || 0) + 1;
+      saveState(config.paths.stateFile, stateRef.state);
       continue;
     }
     return { issue, safeReason: safe.reason };
