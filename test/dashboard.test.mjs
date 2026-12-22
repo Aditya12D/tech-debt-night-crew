@@ -20,7 +20,7 @@ assert.equal(sixHours.summary.shift.durationHours, 6.01);
 assert.match(renderDashboard([sixHours]), /quiet for \d+ min: nothing safe left to fix/, "the quiet hours are labelled, not hidden");
 const plug = real.find((s) => s.runId === "nightshift-20261219T164448Z");
 assert.equal(plug.timeline.restarts.length, 1, "the pull-the-plug gap is on the timeline");
-assert.match(renderDashboard([plug]), /plug pulled · back in \d+ s/);
+assert.match(renderDashboard([plug]), /plug pulled · restarted \d+ s after the last log line/);
 
 // 2. Voice note: headline first, PRs grouped, signed off.
 const voice = voiceNote(selfFix.summary);
