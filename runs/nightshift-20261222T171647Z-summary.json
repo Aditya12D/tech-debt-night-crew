@@ -1,0 +1,155 @@
+{
+  "runId": "nightshift-20261222T171647Z",
+  "generatedAt": "2026-12-22T17:47:41.893Z",
+  "target": {
+    "repo": "Aditya12D/nightshift-demo-target",
+    "branch": "main",
+    "sonarProject": "Aditya12D_nightshift-demo-target"
+  },
+  "totals": {
+    "fixed": 15,
+    "needsHuman": 1,
+    "failed": 0,
+    "covered": 1
+  },
+  "thisRun": {
+    "fixed": [
+      {
+        "key": "AaKerjATuj4vxd8ni6ot",
+        "runId": "nightshift-20261222T171647Z",
+        "prUrl": "https://github.com/Aditya12D/nightshift-demo-target/pull/14",
+        "branch": "nightshift/fix-AaKerjATuj4vxd8ni6ot",
+        "title": "fix(sonar): javascript:S7773 - Prefer `Number.parseFloat` over `parseFloat`.",
+        "prGate": "OK",
+        "headSha": "2c6ad3b6c10e0ad524fbd8d9f6c5241c79e1ca44",
+        "hunks": [
+          {
+            "file": "src/discount.js",
+            "start": 4,
+            "end": 5
+          }
+        ],
+        "patchId": "99aa9667583920309e7a81d3ff4c59fe8cb3503c",
+        "resolvedAt": "2026-12-22T17:18:53.189Z",
+        "status": "fixed"
+      },
+      {
+        "key": "AaKerjAUuj4vxd8ni6ov",
+        "runId": "nightshift-20261222T171647Z",
+        "prUrl": "https://github.com/Aditya12D/nightshift-demo-target/pull/15",
+        "branch": "nightshift/fix-AaKerjAUuj4vxd8ni6ov",
+        "title": "fix(sonar): javascript:S7767 - Use `Math.trunc` instead of `~~`.",
+        "prGate": "OK",
+        "headSha": "09568d2fc887684bd2982c14b0553f2a31fec783",
+        "hunks": [
+          {
+            "file": "src/discount.js",
+            "start": 10,
+            "end": 10
+          }
+        ],
+        "patchId": "d2641393775ef263e7dd2262c1477d0b03f34516",
+        "resolvedAt": "2026-12-22T17:20:57.648Z",
+        "status": "fixed"
+      },
+      {
+        "key": "AaKerjAUuj4vxd8ni6ow",
+        "runId": "nightshift-20261222T171647Z",
+        "prUrl": "https://github.com/Aditya12D/nightshift-demo-target/pull/16",
+        "branch": "nightshift/fix-AaKerjAUuj4vxd8ni6ow",
+        "title": "fix(sonar): javascript:S6671 - Expected the Promise rejection reason to be an Error.",
+        "prGate": "OK",
+        "headSha": "13618ce145aeeaf975975450cb58b1f27ae1a8da",
+        "hunks": [
+          {
+            "file": "src/discount.js",
+            "start": 14,
+            "end": 14
+          }
+        ],
+        "patchId": "5a6571c8264f03fbc5995abe511e809d3affe183",
+        "resolvedAt": "2026-12-22T17:24:12.473Z",
+        "status": "fixed"
+      }
+    ],
+    "gateFailed": [],
+    "covered": [
+      {
+        "key": "AaKerjAUuj4vxd8ni6ou",
+        "status": "covered",
+        "runId": "nightshift-20261222T171647Z",
+        "coveredBy": "https://github.com/Aditya12D/nightshift-demo-target/pull/14",
+        "coveredIssue": "AaKerjATuj4vxd8ni6ot",
+        "reason": "line 5 of src/discount.js was already changed by https://github.com/Aditya12D/nightshift-demo-target/pull/14",
+        "resolvedAt": "2026-12-22T17:18:55.640Z",
+        "prGate": null
+      }
+    ],
+    "needsHuman": [],
+    "failed": []
+  },
+  "problems": [
+    {
+      "level": "ERROR",
+      "agent": "fixer",
+      "msg": "Tirion failed",
+      "count": 3
+    },
+    {
+      "level": "WARN",
+      "agent": "fixer",
+      "msg": "Tirion exited abnormally but left changes; handing them to the verifier",
+      "count": 3
+    },
+    {
+      "level": "WARN",
+      "agent": "verifier",
+      "msg": "SonarQube issue still OPEN (scan may be pending); local checks passed",
+      "count": 3
+    }
+  ],
+  "shift": {
+    "startedAt": "2026-12-22T17:16:47.104Z",
+    "endedAt": "2026-12-22T17:47:40.583Z",
+    "durationMs": 1853479,
+    "durationHours": 0.51,
+    "sonarqubePolls": 22,
+    "tirionInvocations": 3,
+    "omegaCheckpoints": 24,
+    "resumeEvents": 0,
+    "endGateStatus": "OK"
+  },
+  "evidence": {
+    "log": "runs/nightshift-20261222T171647Z.log",
+    "jsonl": "runs/nightshift-20261222T171647Z.jsonl",
+    "report": "runs/nightshift-20261222T171647Z-morning-report.md",
+    "summary": "runs/nightshift-20261222T171647Z-summary.json",
+    "pullThePlugProof": "runs/CRASH-RESUME-PROOF.md",
+    "prs": [
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/3",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/4",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/2",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/5",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/6",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/7",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/8",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/9",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/10",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/11",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/12",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/13",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/14",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/15",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/16"
+    ]
+  },
+  "activeJob": null,
+  "stats": {
+    "runs": 2,
+    "fixed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "needsHuman": 0,
+    "covered": 1
+  }
+}
