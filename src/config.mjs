@@ -64,8 +64,11 @@ export function loadConfig({ dryRunOverride } = {}) {
       maxIssuesPerRun: num("MAX_ISSUES_PER_RUN", 20),
       maxAttemptsPerIssue: num("MAX_ATTEMPTS_PER_ISSUE", 2),
       pollIntervalSeconds: num("POLL_INTERVAL_SECONDS", 60),
+      // How long sonar_gate waits for SonarCloud to analyse a crew PR before leaving it "pending".
+      prGateWaitMinutes: num("SONAR_PR_GATE_WAIT_MINUTES", 10),
+      prGatePollSeconds: num("SONAR_PR_GATE_POLL_SECONDS", 20),
       dryRun,
-      simulateCrashAt: env("SIMULATE_CRASH_AT", ""), // e.g. BRANCHED|PATCHING|VERIFYING|PUBLISHING (demo pull-the-plug)
+      simulateCrashAt: env("SIMULATE_CRASH_AT", ""), // e.g. BRANCHED|PATCHING|VERIFYING|PUBLISHING|GATING (demo pull-the-plug)
     },
 
     paths: {

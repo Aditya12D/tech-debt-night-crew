@@ -44,5 +44,9 @@ export function createGitHubClient({ token, owner, repo }) {
         body,
       });
     },
+
+    async commentOnPr({ number, body }) {
+      return request("POST", `/repos/${owner}/${repo}/issues/${number}/comments`, { body });
+    },
   };
 }

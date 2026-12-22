@@ -121,8 +121,25 @@ export function buildIssueWorkflow() {
           verification: "{{nodes.verify_fix.content}}",
         },
       }),
+      toolStep("sonar_gate", "sonar_gate", {
+        arguments: {
+          issue: "{{input.issue}}",
+          job: "{{input.job}}",
+          published: "{{nodes.publish_pr.content}}",
+          dryRun: "{{input.config.run.dryRun}}",
+          githubToken: "{{input.config.github.token}}",
+          owner: "{{input.config.targetRepoOwner}}",
+          repo: "{{input.config.targetRepoName}}",
+          sonarHost: "{{input.config.sonar.host}}",
+          sonarToken: "{{input.config.sonar.token}}",
+          sonarOrganization: "{{input.config.sonar.organization}}",
+          sonarProjectKey: "{{input.config.sonar.projectKey}}",
+          waitMinutes: "{{input.config.run.prGateWaitMinutes}}",
+          pollSeconds: "{{input.config.run.prGatePollSeconds}}",
+        },
+      }),
       outputStep("final", {
-        inputFrom: "nodes.publish_pr.content",
+        inputFrom: "nodes.sonar_gate.content",
       }),
     ],
   }).workflow;
@@ -410,15 +427,43 @@ export function createCrew({ config, logger, stateRef }) {
         logger.warn("publisher", "GitHub token/owner/repo missing; pushed branch but did not open PR", { branch: job.branch });
       }
 
-      const record = { status: "fixed", runId: job.runId, prUrl, branch: job.branch, title, resolvedAt: new Date().toISOString() };
-      stateRef.state = markIssue(stateRef.state, issue.key, record);
-      stateRef.state.stats.fixed += 1;
-      stateRef.state = saveAndReturn(config.paths.stateFile, clearActiveJob(stateRef.state));
-      return { ok: true, published: true, status: "fixed", prUrl, branch: job.branch, title };
+      // What this branch changed: the scout skips issues it already rewrote, the report spots
+      // two PRs carrying one diff. The issue is not "fixed" yet: sonar_gate decides that.
+      const headSha = await git.currentSha({ cwd: repoPath }).catch(() => null);
+      const hunks = await git.changedHunks({ cwd: repoPath, baseBranch }).catch(() => []);
+      const patchId = await git.patchId({ cwd: repoPath, baseBranch }).catch(() => null);
+      const published = { ok: true, published: true, status: "published", prUrl, branch: job.branch, title, headSha, hunks, patchId };
+      stateRef.state = {
+        ...stateRef.state,
+        activeJob: stepJob(stateRef.state.activeJob, "PUBLISHED", `PR ready for ${issue.key}; waiting for SonarCloud`, { published }),
+      };
+      stateRef.state = saveAndReturn(config.paths.stateFile, stateRef.state);
+      return published;
     },
   });
 
-  for (const t of [prepareBranch, applyFix, verifyFix, publishPr]) tools.register(t);
+  const sonarGate = tool({
+    name: "sonar_gate",
+    description: "Wait for SonarCloud's quality gate on the crew's PR. Only a passing gate counts as fixed.",
+    inputSchema: {
+      issue: "object",
+      job: "object",
+      published: "object",
+      dryRun: "boolean",
+      githubToken: "string",
+      owner: "string",
+      repo: "string",
+      sonarHost: "string",
+      sonarToken: "string",
+      sonarOrganization: "string",
+      sonarProjectKey: "string",
+      waitMinutes: "number",
+      pollSeconds: "number",
+    },
+    execute: async (args) => runSonarGate({ ...args, config, logger, stateRef }),
+  });
+
+  for (const t of [prepareBranch, applyFix, verifyFix, publishPr, sonarGate]) tools.register(t);
 
   const runtime = new OmegaRuntime({
     tools,
@@ -432,6 +477,92 @@ export function createCrew({ config, logger, stateRef }) {
   });
 
   return { runner, workflow: buildIssueWorkflow() };
+}
+
+/**
+ * The local tests let a fix out of the fixer; SonarCloud decides if it counts. Poll SonarCloud's
+ * analysis of the PR until it covers the commit we pushed, then record the verdict:
+ * OK -> fixed, ERROR -> gate-failed (with a "do not merge" comment on the PR), no verdict in
+ * time -> fixed with gate "PENDING", which the morning report checks again.
+ * Its own Omega step, so a crash while waiting resumes here and does not publish again.
+ */
+async function runSonarGate({
+  issue, job, published, dryRun, githubToken, owner, repo,
+  sonarHost, sonarToken, sonarOrganization, sonarProjectKey, waitMinutes, pollSeconds,
+  config, logger, stateRef,
+}) {
+  // Not published (needs-human, dry run, no changes): publish_pr already recorded the outcome.
+  if (!published?.published) return published;
+
+  stateRef.state = { ...stateRef.state, activeJob: stepJob(stateRef.state.activeJob, "GATING", `Waiting for SonarCloud on ${issue.key}`) };
+  stateRef.state = saveAndReturn(config.paths.stateFile, stateRef.state);
+  maybeSimulateCrash(config, logger, "GATING");
+
+  const prNumber = published.prUrl ? published.prUrl.split("/").pop() : null;
+  let gate = "NO_PR";
+  if (prNumber && !dryRun && sonarToken && sonarProjectKey) {
+    const sonar = createSonarClient({ host: sonarHost, token: sonarToken, organization: sonarOrganization, projectKey: sonarProjectKey });
+    gate = await waitForPrGate({
+      sonar, prNumber, headSha: published.headSha, logger, issueKey: issue.key,
+      deadline: Date.now() + Number(waitMinutes || 0) * 60_000,
+      pollMs: Math.max(1, Number(pollSeconds) || 20) * 1000,
+    });
+  } else if (prNumber) {
+    gate = "UNCHECKED";
+  }
+
+  const base = {
+    runId: job.runId, prUrl: published.prUrl, branch: published.branch, title: published.title,
+    prGate: gate, headSha: published.headSha, hunks: published.hunks, patchId: published.patchId,
+    resolvedAt: new Date().toISOString(),
+  };
+  const stats = stateRef.state.stats;
+  if (gate === "ERROR") {
+    const reason = "SonarCloud quality gate failed on the PR (local tests passed)";
+    logger.warn("gate", "SonarCloud failed the crew's PR; recording it as failed, not fixed", { issue: issue.key, prUrl: published.prUrl });
+    await commentDoNotMerge({ githubToken, owner, repo, prNumber, logger });
+    stateRef.state = markIssue(stateRef.state, issue.key, { ...base, status: "gate-failed", reason });
+    stats.gateFailed = (stats.gateFailed || 0) + 1;
+  } else {
+    if (gate === "OK") logger.info("gate", "SonarCloud passed the crew's PR", { issue: issue.key, prUrl: published.prUrl });
+    else logger.warn("gate", "No SonarCloud verdict on the PR yet; the morning report will check again", { issue: issue.key, prUrl: published.prUrl, gate });
+    stateRef.state = markIssue(stateRef.state, issue.key, { ...base, status: "fixed" });
+    stats.fixed += 1;
+  }
+  stateRef.state = saveAndReturn(config.paths.stateFile, clearActiveJob(stateRef.state));
+  return { ...published, status: gate === "ERROR" ? "gate-failed" : "fixed", prGate: gate };
+}
+
+async function waitForPrGate({ sonar, prNumber, headSha, logger, issueKey, deadline, pollMs }) {
+  logger.info("gate", "Waiting for SonarCloud to analyse the PR", { issue: issueKey, pr: prNumber, headSha });
+  for (;;) {
+    try {
+      const pr = await sonar.getPullRequestAnalysis(prNumber);
+      // An older analysis of this PR (before our push) is not a verdict on our commit.
+      const current = pr && (!headSha || !pr.commit?.sha || pr.commit.sha === headSha);
+      const status = current ? pr.status?.qualityGateStatus : null;
+      if (status === "OK" || status === "ERROR") return status;
+    } catch (err) {
+      logger.warn("gate", "SonarCloud PR lookup failed; will retry", { issue: issueKey, error: String(err?.message || err) });
+    }
+    if (Date.now() + pollMs > deadline) return "PENDING";
+    await new Promise((r) => setTimeout(r, pollMs));
+  }
+}
+
+async function commentDoNotMerge({ githubToken, owner, repo, prNumber, logger }) {
+  if (!githubToken || !owner || !repo || !prNumber) return;
+  const body = [
+    "**Night Shift: do not merge.** SonarCloud's quality gate failed on this PR.",
+    "",
+    "The local tests passed, so the crew opened it, but SonarCloud says the fix is not good enough.",
+    "The crew has recorded this issue as failed and will not retry it. Fix it by hand or close this PR.",
+  ].join("\n");
+  try {
+    await createGitHubClient({ token: githubToken, owner, repo }).commentOnPr({ number: prNumber, body });
+  } catch (err) {
+    logger.warn("gate", "Could not comment on the PR", { pr: prNumber, error: String(err?.message || err) });
+  }
 }
 
 async function hasFixerChanges(cwd, baseBranch) {

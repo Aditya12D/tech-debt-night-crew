@@ -27,7 +27,7 @@ const summary = summarizeRun({ state, runId, config, events, prGates: { "https:/
 const md = renderMorningReport(summary);
 
 assert.match(md, /fixed 1 issue and left 1 PR for your review\. Nothing broke\. Someone pulled the plug 1 time/);
-assert.match(md, /This shift: \*\*1 fixed\*\*, \*\*0 need you\*\*, \*\*0 failed\*\*/);
+assert.match(md, /This shift: \*\*1 fixed\*\*, \*\*0 need you\*\*, \*\*0 failed\*\*, \*\*0 skipped as already covered\*\*/);
 assert.match(md, /All shifts so far: 2 fixed/);
 assert.match(md, /1x WARN \[system\] Found interrupted active job; resuming/);
 assert.match(md, /Review and merge https:\/\/github\.com\/o\/r\/pull\/1 \(SonarCloud check passed/);
@@ -54,6 +54,43 @@ assert.match(gateFail, /SonarCloud's quality gate failed on https:\/\/github\.co
 // No gate result yet: no merge advice either way.
 const pending = renderMorningReport(summarizeRun({ state, runId, config, events }));
 assert.match(pending, /Review https:\/\/github\.com\/o\/r\/pull\/1 \(SonarCloud check not reported yet/);
+
+// Additional tests for gate-failed status, duplicates, and covered records
+const advancedState = {
+  completed: {
+    // gate-failed record
+    GF: { status: "gate-failed", runId, prUrl: "https://github.com/o/r/pull/99", reason: "sonar failed" },
+    // two fixed records with the same patchId
+    F1: { status: "fixed", runId, prUrl: "https://github.com/o/r/pull/10", patchId: "patch-123" },
+    F2: { status: "fixed", runId, prUrl: "https://github.com/o/r/pull/11", patchId: "patch-123" },
+    // covered record
+    CV: { status: "covered", runId, coveredBy: "https://github.com/o/r/pull/5" },
+  },
+};
+const advancedSummary = summarizeRun({ state: advancedState, runId, config, events, prGates: {} });
+const advancedMd = renderMorningReport(advancedSummary);
+
+// A gate-failed record counts as failed not fixed
+assert.match(advancedMd, /This shift: \*\*2 fixed\*\*, \*\*0 need you\*\*, \*\*1 failed\*\*, \*\*1 skipped as already covered\*\*/);
+assert.match(advancedMd, /SonarCloud's quality gate failed on https:\/\/github\.com\/o\/r\/pull\/99/);
+assert.match(advancedMd, /- Do not merge https:\/\/github\.com\/o\/r\/pull\/99: its SonarCloud check failed/);
+
+// Two fixed records with the same patchId produce duplicateOf message and Close second PR
+assert.match(advancedMd, /- \`F2\` - PR: https:\/\/github\.com\/o\/r\/pull\/11 \(duplicate of https:\/\/github\.com\/o\/r\/pull\/10\)/);
+assert.match(advancedMd, /- Close https:\/\/github\.com\/o\/r\/pull\/11: it is the same change as https:\/\/github\.com\/o\/r\/pull\/10\./);
+assert.ok(!advancedMd.includes("Review and merge https://github.com/o/r/pull/11"), "duplicate PR is not reviewed/merged");
+
+// Covered record produces Nothing to do for line and skipped count
+assert.match(advancedMd, /- Nothing to do for \`CV\`: https:\/\/github\.com\/o\/r\/pull\/5 already changed that line\./);
+
+// The headline counts the gate-failed PR among the PRs it left, then says not to merge it.
+assert.match(advancedMd, /fixed 2 issues and left 3 PRs for your review\. But 1 PR failed SonarCloud's check/);
+assert.match(advancedMd, /All shifts so far: 2 fixed, 0 need you, 1 failed, 1 skipped as already covered/);
+
+// A PR stored as fixed that SonarCloud later failed is reported as failed, not fixed.
+const lateFail = summarizeRun({ state, runId, config, events, prGates: { "https://github.com/o/r/pull/1": "ERROR" } });
+assert.equal(lateFail.thisRun.fixed.length, 0);
+assert.equal(lateFail.thisRun.gateFailed.length, 1);
 
 console.log("report test passed");
 

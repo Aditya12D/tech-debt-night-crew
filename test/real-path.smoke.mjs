@@ -88,6 +88,44 @@ try {
   assert.ok(!changed.split("\n").includes("a.js"), "K4's broken edit must not leak into K5's PR");
   assert.match(git("stash", "list"), /leftovers before nightshift\/fix-K5/, "leftovers are stashed, not deleted");
 
+  // sonar_gate: SonarCloud fails the PR. A stale OK for an older commit must not count, and
+  // the issue is recorded as gate-failed (not fixed) with a "do not merge" comment on the PR.
+  const calls = [];
+  let sonarPolls = 0;
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, opts = {}) => {
+    const u = String(url);
+    calls.push(`${opts.method || "GET"} ${u}`);
+    const json = (body) => new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
+    if (u.includes("/api/project_pull_requests/list")) {
+      sonarPolls += 1;
+      return json({ pullRequests: [sonarPolls === 1
+        ? { key: "77", status: { qualityGateStatus: "OK" }, commit: { sha: "an-older-commit" } }
+        : { key: "77", status: { qualityGateStatus: "ERROR" } }] });
+    }
+    if (u.includes("/pulls?")) return json([]);
+    if (u.endsWith("/pulls")) return json({ html_url: "https://github.com/o/r/pull/77" });
+    if (u.endsWith("/issues/77/comments")) return json({ id: 1 });
+    throw new Error(`unexpected fetch ${u}`);
+  };
+  Object.assign(config, { targetRepoOwner: "o", targetRepoName: "r" });
+  config.github.token = "fake";
+  config.sonar = { host: "https://sonarcloud.io", token: "fake", organization: "o", projectKey: "o_r" };
+  config.run.prGateWaitMinutes = 1;
+  config.run.prGatePollSeconds = 1;
+  try {
+    const k6 = await fixIssue("K6", "fix");
+    assert.equal(k6.status, "gate-failed", "a PR SonarCloud fails is not counted as fixed");
+    assert.equal(k6.prGate, "ERROR");
+    assert.equal(sonarPolls, 2, "the stale OK for an older commit was ignored");
+    assert.ok(calls.some((c) => c.startsWith("POST") && c.endsWith("/issues/77/comments")), "the PR gets a do-not-merge comment");
+    assert.ok(Array.isArray(k6.hunks) && k6.hunks.length === 0, "an added file changes no base lines");
+    assert.ok(k6.patchId, "the diff's patch id is recorded for duplicate detection");
+    assert.equal(stateRef.state.activeJob, null);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+
   console.log("real-path smoke test passed");
 } finally {
   fs.rmSync(root, { recursive: true, force: true });

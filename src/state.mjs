@@ -7,7 +7,7 @@ const EMPTY = () => ({
   lastRunId: null,
   activeJob: null, // { runId, issueKey, status, step, branch, attempts, startedAt, updatedAt, history: [], error? }
   completed: {},   // issueKey -> { status, prUrl, resolvedAt, runId, summary }
-  stats: { runs: 0, fixed: 0, failed: 0, skipped: 0, needsHuman: 0 },
+  stats: { runs: 0, fixed: 0, failed: 0, skipped: 0, needsHuman: 0, gateFailed: 0, covered: 0 },
 });
 
 export function loadState(file) {
@@ -47,7 +47,7 @@ export function isDone(state, issueKey, { dryRun = false } = {}) {
   const r = state.completed[issueKey];
   // A dry run changed nothing in the real repo, so it must not hide the issue from a real run.
   if (r?.status === "dry-run-fixed") return dryRun;
-  return !!r && ["fixed", "needs-human", "skipped"].includes(r.status);
+  return !!r && ["fixed", "needs-human", "skipped", "gate-failed", "covered"].includes(r.status);
 }
 
 export function newJob({ runId, issue }) {
@@ -86,4 +86,15 @@ export function failJob(job, error, step = "FAILED") {
 
 function sanitize(s) {
   return String(s).replace(/[^a-zA-Z0-9._-]+/g, "-").slice(0, 60);
+}
+
+// The crew PR (fixed or gate-failed, from any shift) whose diff touched this issue's line, if any.
+export function findCoveringFix(state, issue) {
+  if (!issue?.filePath || !issue.line) return null;
+  for (const [key, r] of Object.entries(state.completed || {})) {
+    if (!["fixed", "gate-failed"].includes(r.status) || !Array.isArray(r.hunks)) continue;
+    const hit = r.hunks.some((h) => h.file === issue.filePath && issue.line >= h.start && issue.line <= h.end);
+    if (hit) return { key, prUrl: r.prUrl || null };
+  }
+  return null;
 }

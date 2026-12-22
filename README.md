@@ -18,11 +18,12 @@
 
 A small team of agents runs overnight against a target GitHub repo:
 
-1. **Scout** — fetches open issues from **SonarQube Cloud** and picks a safe, scoped issue (no risky/security-hotspot auto-fixes).
+1. **Scout** — fetches open issues from **SonarQube Cloud** and picks a safe, scoped issue (no risky/security-hotspot auto-fixes). It skips an issue whose line an open crew PR already changed, so one fix never becomes several PRs.
 2. **Fixer** — creates a deterministic branch (`nightshift/fix-<issueKey>`) and invokes **Tirion headlessly** (`tirion --prompt "..."`) to apply the smallest safe fix.
 3. **Verifier** — runs local tests (when available) and checks the SonarQube issue status / quality gate. **No change is published unless verification passes.**
 4. **Publisher** — commits, pushes a branch, and opens a PR (never auto-merges). If it can't be verified safely, marks it `needs-human`.
-5. **Reporter** — writes a morning report (`runs/<runId>-morning-report.md`) with what was fixed, what needs attention, and what failed.
+5. **Gate** — waits for SonarCloud to analyse the PR's exact commit (`sonar_gate`, its own Omega step). Only a passing quality gate counts as fixed. A failing gate marks the issue `gate-failed`, posts a "do not merge" comment on the PR, and the crew does not retry it.
+6. **Reporter** — writes a morning report (`runs/<runId>-morning-report.md`) with what was fixed, what needs attention, and what failed.
 
 The run is **crash-safe**: Omega workflow checkpoints + local state are persisted to disk after every step. If the process is killed mid-job (the "pull-the-plug" test), restarting resumes from the last saved step instead of repeating finished work.
 
@@ -217,6 +218,8 @@ node src/index.mjs report --run <runId>
 ## Safety / trust model
 
 - **Small issues only**: an allowlist of simple rules plus any code smell SonarQube estimates at 30 minutes or less; blocker security issues are skipped (`src/sonar.mjs`).
+- **SonarCloud has the last word**: local tests decide whether a PR opens; SonarCloud's gate on that PR decides whether it counts as fixed. The report counts a failed gate as a failure and says "Do not merge".
+- **No duplicate PRs**: each PR records the base lines it changed and its patch id; the scout skips issues an open crew PR already rewrote, and the report flags PRs that carry the same diff.
 - **Tests gate every fix**: if Tirion fails or the tests fail, nothing is published and the issue is marked needs-human. A hung Tirion is stopped after `TIRION_TIMEOUT_MINUTES`; changes it left still have to pass the tests.
 - **No cross-contamination**: edits left behind by a failed issue are stashed (never deleted) before the next branch is created.
 - **No auto-merge**: opens a PR/branch only after verification; never pushes broken code to `main`.

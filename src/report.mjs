@@ -14,14 +14,48 @@ export function loadRunLog(runsDir, runId) {
   return events;
 }
 
+// A gate fetched now beats the one stored when the PR opened (SonarCloud may have finished since).
+function effectiveGate(x, prGates) {
+  const live = x.prUrl ? prGates[x.prUrl] : null;
+  return live ?? x.prGate ?? null;
+}
+
+// SonarCloud failing a PR makes it a failure, whatever status the crew stored at the time.
+const isGateFailure = (x) => x.status === "gate-failed" || (x.status === "fixed" && x.prGate === "ERROR");
+const isFix = (x) => (x.status === "fixed" || x.status === "dry-run-fixed") && !isGateFailure(x);
+
+// Later PRs with the same diff as an earlier one (same patch id) point at that earlier PR.
+function markDuplicates(items) {
+  const firstByPatch = new Map();
+  return items.map((x) => {
+    if (!x.patchId || !x.prUrl) return x;
+    const first = firstByPatch.get(x.patchId);
+    if (!first) {
+      firstByPatch.set(x.patchId, x.prUrl);
+      return x;
+    }
+    return first === x.prUrl ? x : { ...x, duplicateOf: first };
+  });
+}
+
 export function summarizeRun({ state, runId, config, events = [], prGates = {} }) {
-  const completed = Object.entries(state.completed || {}).map(([key, v]) => ({ key, ...v }));
-  const fixed = completed.filter((x) => x.status === "fixed" || x.status === "dry-run-fixed");
+  const completed = Object.entries(state.completed || {})
+    .map(([key, v]) => ({ key, ...v }))
+    .map((x) => ({ ...x, prGate: effectiveGate(x, prGates) }));
+  const fixed = completed.filter(isFix);
+  const gateFailed = completed.filter(isGateFailure);
+  const covered = completed.filter((x) => x.status === "covered");
   const needsHuman = completed.filter((x) => x.status === "needs-human");
   const failed = completed.filter((x) => x.status === "failed");
-  const lastRunFixed = fixed.filter((x) => x.runId === runId).map((x) => ({ ...x, prGate: prGates[x.prUrl] || null }));
-  const lastRunNeedsHuman = needsHuman.filter((x) => x.runId === runId);
-  const lastRunFailed = failed.filter((x) => x.runId === runId);
+
+  const inRun = (x) => x.runId === runId;
+  // In state order, so the first PR with a given diff is the one to keep.
+  const runPrs = markDuplicates(completed.filter((x) => inRun(x) && (isFix(x) || isGateFailure(x))));
+  const lastRunFixed = runPrs.filter(isFix);
+  const lastRunGateFailed = runPrs.filter(isGateFailure);
+  const lastRunCovered = covered.filter(inRun);
+  const lastRunNeedsHuman = needsHuman.filter(inRun);
+  const lastRunFailed = failed.filter(inRun);
 
   // Shift telemetry derived from the actual run log (not guessed from state).
   const timed = events.filter((e) => e.ts).map((e) => Date.parse(e.ts)).filter((n) => Number.isFinite(n));
@@ -60,10 +94,13 @@ export function summarizeRun({ state, runId, config, events = [], prGates = {} }
     totals: {
       fixed: fixed.length,
       needsHuman: needsHuman.length,
-      failed: failed.length,
+      failed: failed.length + gateFailed.length,
+      covered: covered.length,
     },
     thisRun: {
       fixed: lastRunFixed,
+      gateFailed: lastRunGateFailed,
+      covered: lastRunCovered,
       needsHuman: lastRunNeedsHuman,
       failed: lastRunFailed,
     },
@@ -111,8 +148,9 @@ export function renderMorningReport(summary) {
   lines.push(`- On watch from **${s.startedAt || "unknown"}** to **${s.endedAt || "unknown"}** (${s.durationHours ?? 0} h).`);
   lines.push(`- Quality gate at the end of the shift: **${s.endGateStatus || "not observed"}**`);
   const t = summary.thisRun;
-  lines.push(`- This shift: **${t.fixed.length} fixed**, **${t.needsHuman.length} need you**, **${(t.failed || []).length} failed**.`);
-  lines.push(`- All shifts so far: ${summary.totals.fixed} fixed, ${summary.totals.needsHuman} need you, ${summary.totals.failed} failed.`);
+  const thisShiftCovered = (t.covered || []).length;
+  lines.push(`- This shift: **${t.fixed.length} fixed**, **${t.needsHuman.length} need you**, **${(t.failed || []).length + (t.gateFailed || []).length} failed**, **${thisShiftCovered} skipped as already covered**.`);
+  lines.push(`- All shifts so far: ${summary.totals.fixed} fixed, ${summary.totals.needsHuman} need you, ${summary.totals.failed} failed, ${summary.totals.covered} skipped as already covered.`);
   lines.push("");
 
   lines.push("## What the crew did while you slept");
@@ -131,7 +169,8 @@ export function renderMorningReport(summary) {
     lines.push("");
     for (const item of summary.thisRun.fixed) {
       const pr = item.prUrl ? ` - PR: ${item.prUrl}` : "";
-      lines.push(`- \`${item.key}\`${pr}${item.title ? ` - ${item.title}` : ""}`);
+      const dup = item.duplicateOf ? ` (duplicate of ${item.duplicateOf})` : "";
+      lines.push(`- \`${item.key}\`${pr}${item.title ? ` - ${item.title}` : ""}${dup}`);
     }
   }
   lines.push("");
@@ -139,10 +178,18 @@ export function renderMorningReport(summary) {
   lines.push("## What went wrong");
   lines.push("");
   const problems = summary.problems || [];
-  if (!problems.length && !t.fixed.some((x) => x.prGate === "ERROR")) lines.push("- Nothing. Suspicious, but true: the log has no warnings or errors.");
+  const gateFailedItems = t.gateFailed || [];
+  const allFixedAndGateFailed = [...t.fixed, ...gateFailedItems];
+  const hasDuplicates = allFixedAndGateFailed.some((x) => x.duplicateOf);
+  if (!problems.length && !gateFailedItems.length && !hasDuplicates) lines.push("- Nothing. Suspicious, but true: the log has no warnings or errors.");
   for (const p of problems) lines.push(`- ${p.count}x ${p.level} [${p.agent}] ${p.msg}`);
-  for (const x of t.fixed) {
-    if (x.prGate === "ERROR") lines.push(`- SonarCloud's quality gate failed on ${x.prUrl}: local tests passed, but the fix did not satisfy Sonar.`);
+  for (const x of gateFailedItems) {
+    lines.push(`- SonarCloud's quality gate failed on ${x.prUrl}: local tests passed, but the fix did not satisfy Sonar.`);
+  }
+  for (const x of allFixedAndGateFailed) {
+    if (x.duplicateOf) {
+      lines.push(`- ${x.prUrl} carries the same change as ${x.duplicateOf}.`);
+    }
   }
   lines.push("");
 
@@ -150,13 +197,24 @@ export function renderMorningReport(summary) {
   lines.push("");
   const reviewPrs = t.fixed.map((x) => x.prUrl).filter(Boolean);
   for (const x of t.fixed.filter((f) => f.prUrl)) {
-    if (x.prGate === "ERROR") lines.push(`- Do not merge ${x.prUrl}: its SonarCloud check failed. Fix it by hand or close it.`);
-    else if (x.prGate === "OK") lines.push(`- Review and merge ${x.prUrl} (SonarCloud check passed; the crew never merges its own work).`);
-    else lines.push(`- Review ${x.prUrl} (SonarCloud check not reported yet; the crew never merges its own work).`);
+    if (x.duplicateOf) {
+      lines.push(`- Close ${x.prUrl}: it is the same change as ${x.duplicateOf}.`);
+    } else if (x.prGate === "OK") {
+      lines.push(`- Review and merge ${x.prUrl} (SonarCloud check passed; the crew never merges its own work).`);
+    } else {
+      lines.push(`- Review ${x.prUrl} (SonarCloud check not reported yet; the crew never merges its own work).`);
+    }
+  }
+  for (const x of gateFailedItems) {
+    if (x.prUrl) {
+      lines.push(`- Do not merge ${x.prUrl}: its SonarCloud check failed. Fix it by hand or close it.`);
+    }
   }
   for (const item of t.needsHuman) lines.push(`- Needs a human: \`${item.key}\` - ${item.reason || "needs review"}`);
   for (const item of t.failed || []) lines.push(`- Failed: \`${item.key}\` - ${item.reason || "see the run log"}`);
-  if (!reviewPrs.length && !t.needsHuman.length && !(t.failed || []).length) lines.push("- Nothing to do. Go get breakfast.");
+  for (const item of t.covered || []) lines.push(`- Nothing to do for \`${item.key}\`: ${item.coveredBy || "another PR"} already changed that line.`);
+  const hasAnyPrsOrProblems = reviewPrs.length || gateFailedItems.length || t.needsHuman.length || (t.failed || []).length || (t.covered || []).length;
+  if (!hasAnyPrsOrProblems) lines.push("- Nothing to do. Go get breakfast.");
   lines.push("");
 
   lines.push("## Evidence");
@@ -188,17 +246,19 @@ const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 export function headline(summary) {
   const t = summary.thisRun;
   const failed = (t.failed || []).length;
-  const prs = t.fixed.filter((x) => x.prUrl).length;
+  const gateFailed = (t.gateFailed || []).length;
+  const prs = [...t.fixed, ...(t.gateFailed || [])].filter((x) => x.prUrl).length;
   const bits = [`fixed ${count(t.fixed.length, "issue")}`];
   if (prs) bits.push(`left ${count(prs, "PR")} for your review`);
   if (t.needsHuman.length) bits.push(`flagged ${t.needsHuman.length} for you`);
   if (failed) bits.push(`failed on ${failed}`);
-  const gateFails = t.fixed.filter((x) => x.prGate === "ERROR").length;
   const last = bits.pop();
   let line = `Good morning. While you slept the crew ${bits.length ? `${bits.join(", ")} and ${last}` : last}.`;
-  if (gateFails) line += ` But ${gateFails === 1 ? "1 PR" : `${gateFails} PRs`} failed SonarCloud's check, so don't merge ${gateFails === 1 ? "it" : "them"} as is.`;
+  if (gateFailed) line += ` But ${gateFailed === 1 ? "1 PR" : `${gateFailed} PRs`} failed SonarCloud's check, so don't merge ${gateFailed === 1 ? "it" : "them"} as is.`;
   const errors = (summary.problems || []).some((p) => p.level === "ERROR");
-  if (!t.needsHuman.length && !failed && !errors && !gateFails) line += " Nothing broke.";
+  const allFixedAndGateFailed = [...t.fixed, ...(t.gateFailed || [])];
+  const hasDuplicates = allFixedAndGateFailed.some((x) => x.duplicateOf);
+  if (!t.needsHuman.length && !failed && !errors && !gateFailed && !hasDuplicates) line += " Nothing broke.";
   const restarts = summary.shift?.resumeEvents || 0;
   if (restarts) line += ` Someone pulled the plug ${count(restarts, "time")}; the crew got back up and finished the job.`;
   return line;
