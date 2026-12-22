@@ -13,10 +13,11 @@
     "nightshift": "node src/index.mjs run",
     "resume": "node src/index.mjs resume",
     "report": "node src/index.mjs report",
+    "dashboard": "node src/index.mjs dashboard",
     "dry-run": "node src/index.mjs run --dry-run",
     "check": "node --check src/index.mjs",
     "check:all": "node scripts/check-all.mjs",
-    "test": "npm run check:all && node test/report.test.mjs && node test/sonar.test.mjs && node test/crew.test.mjs",
+    "test": "npm run check:all && node test/report.test.mjs && node test/sonar.test.mjs && node test/crew.test.mjs && node test/dashboard.test.mjs",
     "test:smoke": "node test/real-path.smoke.mjs"
   },
   "dependencies": {

@@ -26,3 +26,6 @@ __pycache__/
 
 docs/FRIEND-HANDOFF.md
 docs/night-shift-demo.mp4
+
+# built from runs/ by the Reporter; GitHub Pages publishes the public copy
+runs/dashboard.html

@@ -9,7 +9,7 @@
 | Tirion writes the fixes, SonarQube gate passing on `main` | [SonarCloud: this repo](https://sonarcloud.io/project/overview?id=Aditya12D_tech-debt-night-crew) · [SonarCloud: demo target](https://sonarcloud.io/project/overview?id=Aditya12D_nightshift-demo-target) · every crew PR below was written by headless Tirion (`src/tirion.mjs`) |
 | Agents on Omega for 6+ hours, unattended | [`runs/nightshift-20261219T101200Z.log`](runs/nightshift-20261219T101200Z.log): 6.01 h, exit 0, 6 fixes, 352 SonarQube polls, 42 Omega checkpoints |
 | Pull-the-plug test | [`runs/nightshift-20261219T164448Z.log`](runs/nightshift-20261219T164448Z.log): real `kill -9` of node + Tirion mid-fix, same command restarted, resumed from the Omega checkpoint, PR [#12](https://github.com/Aditya12D/nightshift-demo-target/pull/12) opened |
-| Morning report | [`runs/nightshift-20261220T080705Z-morning-report.md`](runs/nightshift-20261220T080705Z-morning-report.md) (current format, owns up to a failed PR) · [6 h shift](runs/nightshift-20261219T101200Z-morning-report.md) · `npm run report` |
+| Morning report | **[Dashboard of every shift](https://aditya12d.github.io/tech-debt-night-crew/)** (with a voice note and the Slack/Discord message) · [`runs/nightshift-20261220T080705Z-morning-report.md`](runs/nightshift-20261220T080705Z-morning-report.md) (current format, owns up to a failed PR) · [6 h shift](runs/nightshift-20261219T101200Z-morning-report.md) · `npm run report` |
 | The crew fixed its own repo, and SonarCloud caught Tirion's one bad fix | [`runs/nightshift-20261220T080705Z.log`](runs/nightshift-20261220T080705Z.log) · PRs [#1](https://github.com/Aditya12D/tech-debt-night-crew/pull/1)–[#4](https://github.com/Aditya12D/tech-debt-night-crew/pull/4) ([story](#evidence--submission-links)) |
 | Real PRs, never auto-merged | Demo target [#5–#12](https://github.com/Aditya12D/nightshift-demo-target/pulls?q=is%3Apr) |
 | Try the pull-the-plug test yourself (no tokens, ~1 min) | `npm ci`, then `SIMULATE_CRASH_AT=VERIFYING RUN_HOURS=0.01 node src/index.mjs run --dry-run` (the crew exits mid-job), then the same command without `SIMULATE_CRASH_AT`: it logs `Found interrupted active job; resuming` and `Resuming Omega workflow from saved checkpoint`. With tokens, kill a real `npm run nightshift` instead ([details](#pull-the-plug-test-crashresume-proof)). `npm run test:smoke` checks the real fix path offline. |
@@ -209,10 +209,21 @@ If a Sonar token is ever pasted into chat or a ticket, rotate it immediately:
 
 ## Morning report
 
+At the end of every shift the Reporter leaves four things, all built from the same run log and summary so they never disagree:
+
+- **Markdown report**: `runs/<runId>-morning-report.md`. Its first line sums up the night honestly, and it has "What went wrong" and "Your move" sections.
+- **Dashboard**: `runs/dashboard.html`, one page for every shift, with the numbers, the to-do list, what went wrong, and a minute-by-minute timeline of the agents (SonarQube polls, Tirion runs, Omega checkpoints, PRs, plug pulls). GitHub Pages publishes it from `main`: <https://aditya12d.github.io/tech-debt-night-crew/> (`.github/workflows/dashboard.yml`).
+- **Voice note**: the ▶ button on the dashboard reads the night's headline and to-do list aloud, using the browser's own speech engine.
+- **Slack/Discord message**: set `REPORT_WEBHOOK_URL` (and `REPORT_DASHBOARD_URL`). The message carries the headline, one line per PR ("⛔ Do not merge PR #4 · SonarCloud failed") and a link to that shift on the dashboard.
+
+A PR that fails SonarCloud's check counts as failed, not fixed. PRs that carry the same change are marked "Close", and the timeline labels the quiet hours rather than hiding them.
+
 ```bash
 npm run report
 # or for a specific run:
 node src/index.mjs report --run <runId>
+# rebuild the dashboard from every shift in runs/
+node src/index.mjs dashboard
 ```
 
 ## Safety / trust model
