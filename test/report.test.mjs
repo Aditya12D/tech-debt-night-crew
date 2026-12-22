@@ -1,7 +1,10 @@
 // Checks the morning report says what happened, owns up to warnings, and links only real files.
 // Run: node test/report.test.mjs
 import assert from "node:assert/strict";
-import { summarizeRun, renderMorningReport } from "../src/report.mjs";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { summarizeRun, renderMorningReport, writeMorningReport } from "../src/report.mjs";
 
 const runId = "nightshift-test";
 const config = { targetRepoOwner: "o", targetRepoName: "r", targetDefaultBranch: "main", sonar: { projectKey: "o_r" } };
@@ -53,3 +56,34 @@ const pending = renderMorningReport(summarizeRun({ state, runId, config, events 
 assert.match(pending, /Review https:\/\/github\.com\/o\/r\/pull\/1 \(SonarCloud check not reported yet/);
 
 console.log("report test passed");
+
+// Webhook test: when REPORT_WEBHOOK_URL is set (and not dry-run), writeMorningReport POSTs to the webhook.
+async function testWebhook() {
+  let posted = null;
+  const originalFetch = global.fetch;
+  global.fetch = async (url, options) => {
+    posted = { url, options };
+    return { ok: true, text: async () => "ok" };
+  };
+  try {
+    const webhookConfig = {
+      ...config,
+      reportWebhookUrl: "https://example.com/webhook",
+      run: { dryRun: false },
+    };
+    await writeMorningReport({
+      runsDir: fs.mkdtempSync(path.join(os.tmpdir(), "nightshift-webhook-")), // never write into the evidence folder
+      runId: "webhook-test-run",
+      config: webhookConfig,
+      stateFile: "nonexistent.json",
+    });
+    assert.equal(posted.url, "https://example.com/webhook");
+    const body = JSON.parse(posted.options.body);
+    assert.match(body.text, /Good morning/);
+    assert.match(body.content, /webhook-test-run-morning-report\.md/);
+    console.log("webhook test passed");
+  } finally {
+    global.fetch = originalFetch;
+  }
+}
+await testWebhook();

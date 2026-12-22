@@ -49,6 +49,8 @@ export function loadConfig({ dryRunOverride } = {}) {
       token: env("GITHUB_TOKEN", ""),
     },
 
+    reportWebhookUrl: env("REPORT_WEBHOOK_URL", ""),
+
     tirion: {
       // Base Tirion command. The runner appends: --prompt @<tempfile>
       // Example: "tirion" or "tirion --access workspace-write"

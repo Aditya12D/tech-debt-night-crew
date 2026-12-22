@@ -232,6 +232,25 @@ export async function writeMorningReport({ runsDir, runId, config, stateFile }) 
   fs.mkdirSync(runsDir, { recursive: true });
   fs.writeFileSync(outPath, md, "utf8");
   fs.writeFileSync(jsonPath, JSON.stringify(summary, null, 2), "utf8");
+
+  if (config?.reportWebhookUrl && !config?.run?.dryRun) {
+    const headlineText = headline(summary);
+    const msg = `${headlineText} Report file: ${outPath}`;
+    try {
+      const res = await fetch(config.reportWebhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: AbortSignal.timeout(10_000), // a hung webhook must not hold up the end of the shift
+        body: JSON.stringify({ text: msg, content: msg }),
+      });
+      // Log only the status code: the response body and reason phrase come from a remote server and
+      // could forge log lines (SonarCloud S5145 caught this on the first version).
+      if (!res.ok) console.warn(`[REPORT_WEBHOOK] Webhook answered HTTP ${Number(res.status)}; report not delivered`);
+    } catch (err) {
+      console.warn(`[REPORT_WEBHOOK] Could not reach the webhook (${err?.name || "Error"}); report not delivered`);
+    }
+  }
+
   return { outPath, jsonPath, summary, md };
 }
 
