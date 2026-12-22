@@ -1,6 +1,6 @@
 # Demo video script (target 2:50, hard limit 3:00)
 
-> **Final cut (22 Dec, 2:58).** Two scenes now use real terminal recordings from `runs/recordings/`:
+> **Final cut (22 Dec, 2:56).** Two scenes now use real terminal recordings from `runs/recordings/`:
 > a new scene after "The problem" shows Tirion's TUI building the Slack/Discord report feature (PR #5) as a
 > time-lapse, with SonarCloud's S5145 catch; and "Pull the plug" is now the live 22 Dec test (kill -9 during
 > `verify_fix`, same command, resume without re-running Tirion, PR #13), ending on 19 Dec's killed Tirion session.
