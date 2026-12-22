@@ -1,0 +1,91 @@
+{
+  "runId": "nightshift-20261222T025956Z",
+  "generatedAt": "2026-12-22T04:49:19.341Z",
+  "target": {
+    "repo": "Aditya12D/nightshift-demo-target",
+    "branch": "main",
+    "sonarProject": "Aditya12D_nightshift-demo-target"
+  },
+  "totals": {
+    "fixed": 13,
+    "needsHuman": 0,
+    "failed": 0
+  },
+  "thisRun": {
+    "fixed": [
+      {
+        "key": "AaKZokiSKRQ7BEz4xT9r",
+        "status": "fixed",
+        "runId": "nightshift-20261222T025956Z",
+        "prUrl": "https://github.com/Aditya12D/nightshift-demo-target/pull/13",
+        "branch": "nightshift/fix-AaKZokiSKRQ7BEz4xT9r",
+        "title": "fix(sonar): javascript:S7773 - Prefer `Number.parseFloat` over `parseFloat`.",
+        "resolvedAt": "2026-12-22T03:00:35.141Z",
+        "prGate": "OK"
+      }
+    ],
+    "needsHuman": [],
+    "failed": []
+  },
+  "problems": [
+    {
+      "level": "WARN",
+      "agent": "system",
+      "msg": "Resuming interrupted shift",
+      "count": 1
+    },
+    {
+      "level": "WARN",
+      "agent": "system",
+      "msg": "Found interrupted active job; resuming",
+      "count": 1
+    },
+    {
+      "level": "WARN",
+      "agent": "verifier",
+      "msg": "SonarQube issue still OPEN (scan may be pending); local checks passed",
+      "count": 1
+    }
+  ],
+  "shift": {
+    "startedAt": "2026-12-22T02:59:56.189Z",
+    "endedAt": "2026-12-22T03:02:37.252Z",
+    "durationMs": 161063,
+    "durationHours": 0.04,
+    "sonarqubePolls": 3,
+    "tirionInvocations": 1,
+    "omegaCheckpoints": 7,
+    "resumeEvents": 1,
+    "endGateStatus": "OK"
+  },
+  "evidence": {
+    "log": "runs/nightshift-20261222T025956Z.log",
+    "jsonl": "runs/nightshift-20261222T025956Z.jsonl",
+    "report": "runs/nightshift-20261222T025956Z-morning-report.md",
+    "summary": "runs/nightshift-20261222T025956Z-summary.json",
+    "pullThePlugProof": "runs/nightshift-20261222T025956Z.log",
+    "prs": [
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/5",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/6",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/7",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/8",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/9",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/10",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/11",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/12",
+      "https://github.com/Aditya12D/tech-debt-night-crew/pull/1",
+      "https://github.com/Aditya12D/tech-debt-night-crew/pull/2",
+      "https://github.com/Aditya12D/tech-debt-night-crew/pull/3",
+      "https://github.com/Aditya12D/tech-debt-night-crew/pull/4",
+      "https://github.com/Aditya12D/nightshift-demo-target/pull/13"
+    ]
+  },
+  "activeJob": null,
+  "stats": {
+    "runs": 5,
+    "fixed": 13,
+    "failed": 0,
+    "skipped": 0,
+    "needsHuman": 0
+  }
+}

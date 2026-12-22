@@ -1,0 +1,40 @@
+[2026-12-22T02:59:56.189Z] [INFO] [system] Night Shift starting {"runId":"nightshift-20261222T025956Z","dryRun":false,"targetRepoPath":"/Users/advikrajvansh/Desktop/nightshift-demo-target","sonarProject":"Aditya12D_nightshift-demo-target","runHours":0.05,"maxIssuesPerRun":20}
+[2026-12-22T02:59:56.191Z] [INFO] [system] Tip: to simulate pull-the-plug, kill this process mid-job and run the same command again. {}
+[2026-12-22T02:59:56.191Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-22T02:59:57.044Z] [INFO] [scout] SonarQube issues fetched {"count":9,"total":9}
+[2026-12-22T02:59:57.045Z] [INFO] [scout] Selected next issue {"issue":{"key":"AaKZokiSKRQ7BEz4xT9r","rule":"javascript:S7773","severity":"MINOR","type":"CODE_SMELL","filePath":"src/shipping.js","line":16,"message":"Prefer `Number.parseFloat` over `parseFloat`."},"safeReason":"safe"}
+[2026-12-22T02:59:57.055Z] [INFO] [omega] Starting Omega workflow for issue {"issueKey":"AaKZokiSKRQ7BEz4xT9r","branch":"nightshift/fix-AaKZokiSKRQ7BEz4xT9r"}
+[2026-12-22T02:59:57.066Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":0,"next":["prepare_branch"],"completed":["input"]}
+[2026-12-22T02:59:57.069Z] [INFO] [scout] Preparing branch {"issueKey":"AaKZokiSKRQ7BEz4xT9r","branch":"nightshift/fix-AaKZokiSKRQ7BEz4xT9r","baseBranch":"main","dryRun":false}
+[2026-12-22T02:59:58.021Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":1,"next":["apply_fix"],"completed":["input","prepare_branch"]}
+[2026-12-22T02:59:58.022Z] [INFO] [fixer] Applying fix via Tirion {"issue":"AaKZokiSKRQ7BEz4xT9r","rule":"javascript:S7773","file":"src/shipping.js","line":16}
+[2026-12-22T02:59:58.023Z] [INFO] [fixer] Invoking Tirion headlessly {"cmd":"tirion --prompt @/Users/advikrajvansh/Desktop/nightshift-demo-target/.nightshift/prompt-AaKZokiSKRQ7BEz4xT9r.txt","issue":"AaKZokiSKRQ7BEz4xT9r","file":"src/shipping.js","line":16,"promptFile":"/Users/advikrajvansh/Desktop/nightshift-demo-target/.nightshift/prompt-AaKZokiSKRQ7BEz4xT9r.txt"}
+[2026-12-22T03:00:07.957Z] [INFO] [fixer] Tirion finished {"ok":true,"code":0,"signal":null,"durationMs":9934,"killedByTimeout":false,"stdoutTail":"I have successfully resolved the SonarQube issue (`javascript:S7773`) in `src/shipping.js:16` by replacing `parseFloat` with `Number.parseFloat`. All tests pass successfully.\n","stderrTail":"tirion: session sess_dfcc4179d8c1dbb2\ntool: read_slice · src/shipping.js\ntool: shell · npm test\ntool: apply_patch · src/shipping.js\ntool: shell · npm test\ntool: shell · git diff\ntirion: Waiting for the memory pas...
+[2026-12-22T03:00:07.958Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":2,"next":["verify_fix"],"completed":["input","prepare_branch","apply_fix"]}
+[2026-12-22T03:00:07.959Z] [INFO] [verifier] Verifying fix {"issue":"AaKZokiSKRQ7BEz4xT9r","dryRun":false}
+[2026-12-22T03:00:29.137Z] [INFO] [system] Night Shift starting {"runId":"nightshift-20261222T025956Z","dryRun":false,"targetRepoPath":"/Users/advikrajvansh/Desktop/nightshift-demo-target","sonarProject":"Aditya12D_nightshift-demo-target","runHours":0.05,"maxIssuesPerRun":20}
+[2026-12-22T03:00:29.139Z] [INFO] [system] Tip: to simulate pull-the-plug, kill this process mid-job and run the same command again. {}
+[2026-12-22T03:00:29.139Z] [WARN] [system] Resuming interrupted shift {"runId":"nightshift-20261222T025956Z","deadline":"2026-12-22T03:02:56.189Z"}
+[2026-12-22T03:00:29.139Z] [WARN] [system] Found interrupted active job; resuming {"issueKey":"AaKZokiSKRQ7BEz4xT9r","step":"VERIFYING","branch":"nightshift/fix-AaKZokiSKRQ7BEz4xT9r"}
+[2026-12-22T03:00:29.142Z] [INFO] [omega] Resuming Omega workflow from saved checkpoint {"workflowRunId":"workflow_run_923aff09-20b9-4ea7-aff7-cfa108ac4db8","phase":"after_superstep","superstep":2,"next":["verify_fix"],"completed":["input","prepare_branch","apply_fix"]}
+[2026-12-22T03:00:29.147Z] [INFO] [verifier] Verifying fix {"issue":"AaKZokiSKRQ7BEz4xT9r","dryRun":false}
+[2026-12-22T03:00:30.656Z] [WARN] [verifier] SonarQube issue still OPEN (scan may be pending); local checks passed {"issue":"AaKZokiSKRQ7BEz4xT9r","status":"OPEN","qualityGate":"OK"}
+[2026-12-22T03:00:30.664Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":3,"next":["publish_pr"],"completed":["input","prepare_branch","apply_fix","verify_fix"]}
+[2026-12-22T03:00:30.666Z] [INFO] [publisher] Publishing result {"issue":"AaKZokiSKRQ7BEz4xT9r","dryRun":false}
+[2026-12-22T03:00:35.140Z] [INFO] [publisher] PR ready {"prUrl":"https://github.com/Aditya12D/nightshift-demo-target/pull/13","issue":"AaKZokiSKRQ7BEz4xT9r"}
+[2026-12-22T03:00:35.145Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":4,"next":["final"],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr"]}
+[2026-12-22T03:00:35.149Z] [EVENT] [omega] checkpoint saved {"phase":"after_superstep","superstep":5,"next":[],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr","final"]}
+[2026-12-22T03:00:35.151Z] [EVENT] [omega] checkpoint saved {"phase":"finished","superstep":5,"next":[],"completed":["input","prepare_branch","apply_fix","verify_fix","publish_pr","final"]}
+[2026-12-22T03:00:35.152Z] [INFO] [omega] Workflow finished {"issueKey":"AaKZokiSKRQ7BEz4xT9r","status":"succeeded"}
+[2026-12-22T03:00:35.153Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-22T03:00:35.534Z] [INFO] [scout] SonarQube issues fetched {"count":9,"total":9}
+[2026-12-22T03:00:35.815Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-22T03:00:35.816Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":140373}
+[2026-12-22T03:01:35.825Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-22T03:01:36.264Z] [INFO] [scout] SonarQube issues fetched {"count":9,"total":9}
+[2026-12-22T03:01:36.543Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-22T03:01:36.543Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":79646}
+[2026-12-22T03:02:36.547Z] [INFO] [scout] Fetching SonarQube issues {"project":"Aditya12D_nightshift-demo-target","host":"https://sonarcloud.io"}
+[2026-12-22T03:02:36.989Z] [INFO] [scout] SonarQube issues fetched {"count":9,"total":9}
+[2026-12-22T03:02:37.251Z] [INFO] [scout] Quality gate status {"status":"OK"}
+[2026-12-22T03:02:37.252Z] [INFO] [scout] No safe actionable SonarQube issues found right now. {"remainingMs":18937}
