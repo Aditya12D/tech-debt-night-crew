@@ -50,6 +50,8 @@ export function loadConfig({ dryRunOverride } = {}) {
     },
 
     reportWebhookUrl: env("REPORT_WEBHOOK_URL", ""),
+    // Public URL of the morning dashboard (GitHub Pages); the chat message links each shift there.
+    reportDashboardUrl: env("REPORT_DASHBOARD_URL", ""),
 
     tirion: {
       // Base Tirion command. The runner appends: --prompt @<tempfile>

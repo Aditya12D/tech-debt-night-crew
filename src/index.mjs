@@ -7,6 +7,7 @@ import { loadState, saveState, newJob, isDone, stepJob, failJob, markIssue, clea
 import { createSonarClient, isSafeIssue, normalizeIssue } from "./sonar.mjs";
 import { createCrew, readOmegaCheckpoint, clearOmegaCheckpoint } from "./crew.mjs";
 import { writeMorningReport, printReportToConsole } from "./report.mjs";
+import { writeDashboard } from "./dashboard.mjs";
 
 const HELP = `
 Tech-Debt Night Crew (Night Shift hackathon)
@@ -15,6 +16,8 @@ Usage:
   node src/index.mjs run [--dry-run]     Run the overnight crew (resumes if a job was interrupted)
   node src/index.mjs resume [--dry-run]   Alias for run (explicit resume)
   node src/index.mjs report [--run <id>]  Generate/print the morning report for the latest (or given) run
+  node src/index.mjs dashboard [--out <file>] [--files-base <url>]
+                                          Build the one-page morning dashboard from every shift in runs/
   node src/index.mjs status               Show current state
   node src/index.mjs --help
 
@@ -29,6 +32,19 @@ async function main() {
 
   if (cmd === "--help" || cmd === "-h" || cmd === "help") {
     console.log(HELP);
+    return;
+  }
+
+  if (cmd === "dashboard") {
+    // Needs only runs/, no tokens: GitHub Pages builds it in CI.
+    const out = path.resolve(getArg(args, "--out") || "runs/dashboard.html");
+    const { outFile, shifts } = writeDashboard({
+      runsDir: path.resolve("runs"),
+      outFile: out,
+      filesBase: getArg(args, "--files-base") ?? defaultFilesBase(out),
+      dashboardUrl: process.env.REPORT_DASHBOARD_URL || "",
+    });
+    console.log(`Dashboard with ${shifts} shifts written to ${outFile}`);
     return;
   }
 
@@ -150,6 +166,14 @@ async function runCrew(config) {
     stateFile: config.paths.stateFile,
   });
   logger.info("reporter", "Morning report written", { outPath, jsonPath });
+  try {
+    const out = path.join(config.paths.runsDir, "dashboard.html");
+    writeDashboard({ runsDir: config.paths.runsDir, outFile: out, filesBase: "../", dashboardUrl: config.reportDashboardUrl });
+    logger.info("reporter", "Morning dashboard written", { outFile: out });
+  } catch (err) {
+    // The Markdown report is already on disk; a broken dashboard must not end the shift with an error.
+    logger.warn("reporter", "Could not write the morning dashboard", { error: String(err?.message || err) });
+  }
   printReportToConsole(md);
 
   // Also emit a final console line that is easy to grep in demo.
@@ -321,6 +345,13 @@ function markIssueInPlace(state, key, record) {
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
+}
+
+// Evidence paths start at the repo root ("runs/..."): link them on GitHub in CI, else relative to the page.
+function defaultFilesBase(outFile) {
+  const repo = process.env.GITHUB_REPOSITORY;
+  if (repo) return `https://github.com/${repo}/blob/${process.env.GITHUB_SHA || "main"}/`;
+  return path.relative(path.dirname(outFile), path.resolve(".")).replaceAll("\\", "/") + "/";
 }
 
 function getArg(args, name) {

@@ -177,44 +177,12 @@ export function renderMorningReport(summary) {
 
   lines.push("## What went wrong");
   lines.push("");
-  const problems = summary.problems || [];
-  const gateFailedItems = t.gateFailed || [];
-  const allFixedAndGateFailed = [...t.fixed, ...gateFailedItems];
-  const hasDuplicates = allFixedAndGateFailed.some((x) => x.duplicateOf);
-  if (!problems.length && !gateFailedItems.length && !hasDuplicates) lines.push("- Nothing. Suspicious, but true: the log has no warnings or errors.");
-  for (const p of problems) lines.push(`- ${p.count}x ${p.level} [${p.agent}] ${p.msg}`);
-  for (const x of gateFailedItems) {
-    lines.push(`- SonarCloud's quality gate failed on ${x.prUrl}: local tests passed, but the fix did not satisfy Sonar.`);
-  }
-  for (const x of allFixedAndGateFailed) {
-    if (x.duplicateOf) {
-      lines.push(`- ${x.prUrl} carries the same change as ${x.duplicateOf}.`);
-    }
-  }
+  for (const x of wentWrong(summary)) lines.push(`- ${x.text}`);
   lines.push("");
 
   lines.push("## Your move");
   lines.push("");
-  const reviewPrs = t.fixed.map((x) => x.prUrl).filter(Boolean);
-  for (const x of t.fixed.filter((f) => f.prUrl)) {
-    if (x.duplicateOf) {
-      lines.push(`- Close ${x.prUrl}: it is the same change as ${x.duplicateOf}.`);
-    } else if (x.prGate === "OK") {
-      lines.push(`- Review and merge ${x.prUrl} (SonarCloud check passed; the crew never merges its own work).`);
-    } else {
-      lines.push(`- Review ${x.prUrl} (SonarCloud check not reported yet; the crew never merges its own work).`);
-    }
-  }
-  for (const x of gateFailedItems) {
-    if (x.prUrl) {
-      lines.push(`- Do not merge ${x.prUrl}: its SonarCloud check failed. Fix it by hand or close it.`);
-    }
-  }
-  for (const item of t.needsHuman) lines.push(`- Needs a human: \`${item.key}\` - ${item.reason || "needs review"}`);
-  for (const item of t.failed || []) lines.push(`- Failed: \`${item.key}\` - ${item.reason || "see the run log"}`);
-  for (const item of t.covered || []) lines.push(`- Nothing to do for \`${item.key}\`: ${item.coveredBy || "another PR"} already changed that line.`);
-  const hasAnyPrsOrProblems = reviewPrs.length || gateFailedItems.length || t.needsHuman.length || (t.failed || []).length || (t.covered || []).length;
-  if (!hasAnyPrsOrProblems) lines.push("- Nothing to do. Go get breakfast.");
+  for (const x of yourMove(summary)) lines.push(`- ${x.text}`);
   lines.push("");
 
   lines.push("## Evidence");
@@ -240,6 +208,43 @@ export function renderMorningReport(summary) {
   return lines.join("\n");
 }
 
+// "What went wrong", one entry per line; tone is "bad", "warn" or "ok" (for the dashboard).
+// Shared by the Markdown report, the dashboard and the chat message, so they never disagree.
+export function wentWrong(summary) {
+  const t = summary.thisRun;
+  const problems = summary.problems || [];
+  const gateFailed = t.gateFailed || [];
+  const prs = [...t.fixed, ...gateFailed];
+  const out = problems.map((p) => ({ tone: p.level === "ERROR" ? "bad" : "warn", text: `${p.count}x ${p.level} [${p.agent}] ${p.msg}` }));
+  for (const x of gateFailed) {
+    out.push({ tone: "bad", text: `SonarCloud's quality gate failed on ${x.prUrl}: local tests passed, but the fix did not satisfy Sonar.` });
+  }
+  for (const x of prs.filter((p) => p.duplicateOf)) {
+    out.push({ tone: "warn", text: `${x.prUrl} carries the same change as ${x.duplicateOf}.` });
+  }
+  if (!out.length) out.push({ tone: "ok", text: "Nothing. Suspicious, but true: the log has no warnings or errors." });
+  return out;
+}
+
+// "Your move", one entry per thing a human should do; tone "bad" means do not merge.
+export function yourMove(summary) {
+  const t = summary.thisRun;
+  const out = [];
+  for (const x of t.fixed.filter((f) => f.prUrl)) {
+    if (x.duplicateOf) out.push({ tone: "warn", pr: x.prUrl, text: `Close ${x.prUrl}: it is the same change as ${x.duplicateOf}.` });
+    else if (x.prGate === "OK") out.push({ tone: "ok", pr: x.prUrl, text: `Review and merge ${x.prUrl} (SonarCloud check passed; the crew never merges its own work).` });
+    else out.push({ tone: "info", pr: x.prUrl, text: `Review ${x.prUrl} (SonarCloud check not reported yet; the crew never merges its own work).` });
+  }
+  for (const x of (t.gateFailed || []).filter((f) => f.prUrl)) {
+    out.push({ tone: "bad", pr: x.prUrl, text: `Do not merge ${x.prUrl}: its SonarCloud check failed. Fix it by hand or close it.` });
+  }
+  for (const item of t.needsHuman) out.push({ tone: "warn", text: `Needs a human: \`${item.key}\` - ${item.reason || "needs review"}` });
+  for (const item of t.failed || []) out.push({ tone: "bad", text: `Failed: \`${item.key}\` - ${item.reason || "see the run log"}` });
+  for (const item of t.covered || []) out.push({ tone: "info", text: `Nothing to do for \`${item.key}\`: ${item.coveredBy || "another PR"} already changed that line.` });
+  if (!out.length) out.push({ tone: "ok", text: "Nothing to do. Go get breakfast." });
+  return out;
+}
+
 const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 // One honest, slightly cheerful sentence built only from the numbers below it.
@@ -262,6 +267,35 @@ export function headline(summary) {
   const restarts = summary.shift?.resumeEvents || 0;
   if (restarts) line += ` Someone pulled the plug ${count(restarts, "time")}; the crew got back up and finished the job.`;
   return line;
+}
+
+export const prNumber = (url) => String(url).split("/").pop();
+
+const ICON = { ok: "✅", bad: "⛔", warn: "⚠️", info: "🕒" };
+
+// One short line per to-do, readable on a phone: "✅ Merge PR #6 · SonarCloud passed · <url>".
+function chatLine(m) {
+  if (!m.pr) return `${ICON[m.tone] || "•"} ${m.text.replaceAll("`", "")}`;
+  const what = {
+    ok: `Review and merge PR #${prNumber(m.pr)} · SonarCloud passed`,
+    bad: `Do not merge PR #${prNumber(m.pr)} · SonarCloud failed`,
+    warn: `Close PR #${prNumber(m.pr)} · same change as an earlier PR`,
+    info: `Review PR #${prNumber(m.pr)} · SonarCloud not reported yet`,
+  }[m.tone];
+  return `${ICON[m.tone]} ${what} · ${m.pr}`;
+}
+
+// The message that waits in Slack or Discord: headline, to-do list, link to the full page.
+export function chatMessage(summary, { dashboardUrl, reportFile } = {}) {
+  const lines = [`🌅 Night Shift morning report · ${summary.target?.repo || "local repo"}`, headline(summary), "", "Your move:"];
+  for (const m of yourMove(summary).slice(0, 8)) lines.push(chatLine(m));
+  const problems = wentWrong(summary).filter((p) => p.tone !== "ok");
+  if (problems.length) lines.push("", `What went wrong: ${problems.length} ${problems.length === 1 ? "item" : "items"} (all of them are on the page).`);
+  if (dashboardUrl) lines.push("", `Full report: ${dashboardUrl}#${summary.runId}`);
+  else if (reportFile) lines.push("", `Report file: ${reportFile}`);
+  // Discord rejects messages over 2000 characters.
+  const text = lines.join("\n");
+  return text.length > 1900 ? `${text.slice(0, 1890)}\n…` : text;
 }
 
 // SonarCloud analyses every crew PR; the local tests can pass while that gate fails, so ask it.
@@ -294,8 +328,8 @@ export async function writeMorningReport({ runsDir, runId, config, stateFile }) 
   fs.writeFileSync(jsonPath, JSON.stringify(summary, null, 2), "utf8");
 
   if (config?.reportWebhookUrl && !config?.run?.dryRun) {
-    const headlineText = headline(summary);
-    const msg = `${headlineText} Report file: ${outPath}`;
+    // Headline, to-do list and a link to the dashboard (or the local file if there is no dashboard URL).
+    const msg = chatMessage(summary, { dashboardUrl: config.reportDashboardUrl, reportFile: outPath });
     try {
       const res = await fetch(config.reportWebhookUrl, {
         method: "POST",

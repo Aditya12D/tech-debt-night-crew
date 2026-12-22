@@ -118,6 +118,7 @@ async function testWebhook() {
     const body = JSON.parse(posted.options.body);
     assert.match(body.text, /Good morning/);
     assert.match(body.content, /webhook-test-run-morning-report\.md/);
+    assert.match(body.text, /Your move:/, "the chat message carries the to-do list, not just the headline");
     console.log("webhook test passed");
   } finally {
     global.fetch = originalFetch;
